@@ -29,8 +29,7 @@
 | Express | ^5.2.1 | Web 应用框架 |
 | TypeScript | ^5.9.3 | 类型安全的后端开发 |
 | Prisma | ^7.8.0 | ORM 数据库管理，类型安全的数据库访问 |
-| MySQL2 | ^3.20.0 | MySQL 数据库驱动 |
-| MariaDB | ^3.5.2 | 数据库连接 |
+| MySQL2 / MariaDB | ^3.20.0 / ^3.5.2 | MySQL 数据库驱动（双驱动兼容）|
 | Mongoose | ^9.3.0 | MongoDB ODM（混合数据库架构）|
 | JWT | ^9.0.3 | JSON Web Token 认证 |
 | bcryptjs | ^3.0.3 | 密码加密 |
