@@ -73,14 +73,18 @@
     }
 
     // 计算分页配置
-    const paginationConfig = computed(() => ({
-        current: props.pagination.page,
-        pageSize: props.pagination.size,
-        total: props.pagination.total,
-        showQuickJumper: true,
-        showTotal: (total: number) => `共 ${total} 条数据`,
-        onChange: handlePageChange,
-    }))
+    const paginationConfig = computed(() => {
+        const { page, size, total } = props.pagination
+        const totalPages = size > 0 ? Math.ceil(total / size) : 0
+        return {
+            current: page,
+            pageSize: size,
+            total,
+            showQuickJumper: true,
+            showTotal: () => `共 ${total} 条数据，第 ${page}/${totalPages} 页`,
+            onChange: handlePageChange,
+        }
+    })
 
     const handleSelectChange = (selectedRowKeys: string[]) => {
         emit('onSelectChange', selectedRowKeys)

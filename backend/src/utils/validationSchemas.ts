@@ -16,7 +16,10 @@ export const PageQuerySchema = Joi.object({
 
 export const userValidationSchem = Joi.object({
     username: Joi.string().required().trim().min(2).max(20),
-    password: Joi.string().pattern(/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/).required(),
+    // 前端已对密码做 SHA256 哈希，此处校验 64 位 hex，确保传输的是哈希值而非明文
+    password: Joi.string().pattern(/^[a-fA-F0-9]{64}$/).required().messages({
+        'string.pattern.base': '密码格式非法，请通过页面提交'
+    }),
     role: Joi.string().trim().valid('user', 'admin').required(),
     signature: Joi.string().max(100).optional(),
     accountStatus: Joi.string().valid('ACTIVE', 'BANNED').default('ACTIVE'),
@@ -153,6 +156,8 @@ export const MenuSchema = Joi.object({
     menuStatus: Joi.string().valid('ACTIVE', 'INACTIVE').default('ACTIVE'),
     hidden: Joi.boolean().default(false),
     menuDesc: Joi.string().trim().max(200).required(),
+    // 父级菜单 ID：为空创建一级菜单，传值则作为对应父级的子菜单
+    parentId: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).optional().allow('', null),
     // children: Joi.array().items(ChildMenuSchema).optional(),
 })
 
@@ -246,3 +251,24 @@ export const articleFilterSchema = Joi.object({
     tag: Joi.string().trim().optional(),
     status: Joi.string().valid('PUBLIC', 'DRAFT', 'RECYCLE').optional()
 }).concat(PageQuerySchema)
+
+export const createSongSchema = Joi.object({
+    name: Joi.string().trim().max(100).required().messages({
+        'string.empty': '歌曲名称不能为空',
+        'any.required': '歌曲名称不能为空'
+    }),
+    singer: Joi.string().trim().max(100).required().messages({
+        'string.empty': '歌手名称不能为空',
+        'any.required': '歌手名称不能为空'
+    }),
+    cover: Joi.string().trim().allow('').default(''),
+    duration: Joi.string().trim().required().messages({
+        'string.empty': '歌曲时长不能为空',
+        'any.required': '歌曲时长不能为空'
+    }),
+    song_tags: Joi.string().trim().required().messages({
+        'string.empty': '歌曲标签不能为空',
+        'any.required': '歌曲标签不能为空'
+    }),
+    playlist_id: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).optional().allow('')
+})

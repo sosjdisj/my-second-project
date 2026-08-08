@@ -108,9 +108,20 @@ export async function createMenu(req: Request, res: Response) {
 
     if (!validateResult.valid) return;
 
-    const { menuName, routePath, componentPath, menuStatus, hidden, menuDesc } = validateResult.data
+    const { menuName, routePath, componentPath, menuStatus, hidden, menuDesc, parentId } = validateResult.data
 
-    await menuService.createMenu(menuName, routePath, componentPath, menuStatus, hidden, menuDesc)
+    const ok = await menuService.createMenu(
+        { menuName, routePath, componentPath, menuStatus, hidden, menuDesc },
+        parentId
+    )
+
+    if (!ok) {
+        return res.status(400).json({
+            code: 400,
+            message: '父级菜单不存在或已删除',
+            data: null
+        })
+    }
 
     return res.status(200).json({
         code: 200,

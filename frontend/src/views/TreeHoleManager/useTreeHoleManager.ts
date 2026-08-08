@@ -3,9 +3,11 @@ import { useRoute } from 'vue-router'
 import type { TreeHoleComment } from '@/types/api'
 import { useListManagement } from '@/composables/useListManagement'
 import { useDataFetching } from '@/composables/useDataFetching'
-import { useCounterStore } from '@/stores/counter'
-import { CACHE_KEYS, auditStatusMap, auditStatusValueToKey } from '@/constants/cacheKeys'
-import type { SelectProps } from 'ant-design-vue'
+import { useExport, type ExportColumn } from '@/composables/useExport'
+import { get } from '@/services/apiUtils'
+import { useUIStore } from '@/stores/ui'
+import { CACHE_KEYS, auditStatusMap } from '@/constants/cacheKeys'
+import { auditStatusOptions, getAuditStatusColor } from '@/utils/statusHelpers'
 import { useModal } from '@/composables/useModal'
 import { useEditModal } from '@/composables/useEditModal'
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
@@ -19,8 +21,8 @@ export function useTreeHoleManager() {
     const LIST_KEY = 'list'
     const TREEHOLE_FILTER_PATH = '/treehole/filter'
 
-    const store = useCounterStore()
-    const toggle = computed(() => store.toggle)
+    const uiStore = useUIStore()
+    const toggle = computed(() => uiStore.toggle)
 
     const { data: treeHoleData, page, fetchData, searchData, refreshData: refreshDataFromFetching, paginationInfo } = useDataFetching<TreeHoleComment>(CACHE_KEYS.TREE_HOLE_BULLET_DATA, TREEHOLE_PATH)
     const { state, hasSelected, tableLoading, start, onSelectChange, onDelete, handReset,
@@ -37,15 +39,11 @@ export function useTreeHoleManager() {
 
     const filters = ref<Record<string, any>>({
         username: null,
-        treeHolePost: null,
-        auditstatus: null
+        content: null,
+        reviewStatus: null
     })
 
-    const options = ref<SelectProps['options']>([
-        { value: 'PENDING', label: '已通过' },
-        { value: 'APPROVED', label: '待审核' },
-        { value: 'REJECTED', label: '未通过' }
-    ])
+    const options = ref(auditStatusOptions)
 
     const columns = [
         { title: '编号', dataIndex: 'id', align: 'center' },
@@ -55,6 +53,15 @@ export function useTreeHoleManager() {
         { title: '树洞内容', dataIndex: 'content', align: 'center' },
         { title: '发布时间', dataIndex: 'createTime', align: 'center' },
         { title: '操作', dataIndex: 'operation', align: 'center' },
+    ]
+
+    // 导出列配置（头像和操作列不适合导出）
+    const exportColumns: ExportColumn[] = [
+        { title: '编号', dataIndex: 'id' },
+        { title: '昵称', dataIndex: 'username' },
+        { title: '审核状态', dataIndex: 'reviewStatus' },
+        { title: '树洞内容', dataIndex: 'content' },
+        { title: '发布时间', dataIndex: 'createTime' },
     ]
 
     const formControls = [
@@ -72,6 +79,22 @@ export function useTreeHoleManager() {
             )
         }
     }
+
+    // 获取全部数据（用于"导出全部"）
+    const fetchAllData = async () => {
+        const result = await get(TREEHOLE_PATH, { page: 1, size: 9999 })
+        if (result.success && result.data?.data?.list) {
+            return formatListData(
+                mapField(result.data.data.list, 'reviewStatus', auditStatusMap), 1
+            )
+        }
+        return []
+    }
+
+    const {
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
+    } = useExport(exportColumns, () => treeHoleData.value, fetchAllData)
 
     const handSearch = async () => {
         // 过滤掉空值字段
@@ -100,19 +123,6 @@ export function useTreeHoleManager() {
     //     )
     // }
 
-    const getStatusClass = (status: string) => {
-        switch (status) {
-            case '通过':
-                return 'green'
-            case '待审核':
-                return 'orange'
-            case '禁用':
-                return 'red'
-            default:
-                return ''
-        }
-    }
-
     return {
         treeHoleData,
         state,
@@ -125,7 +135,7 @@ export function useTreeHoleManager() {
         modalOpen,
         editData,
         tableLoading,
-        getStatusClass,
+        getAuditStatusColor,
         start,
         onSelectChange,
         onDelete,
@@ -136,5 +146,14 @@ export function useTreeHoleManager() {
         handleModalOpen,
         paginationInfo,
         // openEditModalAndLoadData,
+        // 导出相关
+        exportLoading,
+        modalVisible,
+        exportRange,
+        checkedFields,
+        exportableColumns,
+        openExportModal,
+        closeExportModal,
+        doExport
     }
 }

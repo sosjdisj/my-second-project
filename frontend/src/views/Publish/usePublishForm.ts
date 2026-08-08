@@ -4,7 +4,7 @@ import { buildArticleFormData, deepEqual } from '@/utils/objectUtils'
 import { ElMessage } from 'element-plus'
 import { post, patch } from '@/services/apiUtils'
 import { isFormDataComplete, mapField, getModifiedFields } from '@/utils/dataHelpers'
-import { useCounterStore } from '@/stores/counter'
+import { useUIStore } from '@/stores/ui'
 import { useDetailFetching } from '@/composables/useDetailFetching'
 import type { SelectProps } from 'ant-design-vue'
 import { statusMap } from '@/constants/cacheKeys'
@@ -12,8 +12,8 @@ import { statusMap } from '@/constants/cacheKeys'
 export function usePublishForm() {
     const route = useRoute()
     const router = useRouter()
-    const store = useCounterStore()
-    const toggle = computed(() => store.toggle)
+    const uiStore = useUIStore()
+    const toggle = computed(() => uiStore.toggle)
 
     const DATA_KEY = 'decodeURIetail'
 

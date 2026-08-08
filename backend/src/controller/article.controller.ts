@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import * as articleService from '@/service/article.service'
-import { getAuthenticatedUser, validateParams } from '@/utils/validateQueryParams';
+import { getAuthenticatedUser, validateParams, safeJsonParse } from '@/utils/validateQueryParams';
 import {
     PageQuerySchema, idSchema, ArticleSchema,
     updateArticleSchema, idStringArr, articleFilterSchema,
@@ -106,7 +106,10 @@ export async function getArticleById(req: Request, res: Response) {
  */
 export async function createArticle(req: Request, res: Response) {
 
-    const validateResult = validateParams(JSON.parse(req.body.data), res, ArticleSchema)
+    const parsedData = safeJsonParse(req.body.data, res)
+    if (!parsedData) return
+
+    const validateResult = validateParams(parsedData, res, ArticleSchema)
 
     if (!validateResult.valid) return;
 
@@ -146,7 +149,10 @@ export async function createArticle(req: Request, res: Response) {
  */
 export async function updateArticle(req: Request, res: Response) {
 
-    const validateResult = validateParams(JSON.parse(req.body.data), res, updateArticleSchema)
+    const parsedData = safeJsonParse(req.body.data, res)
+    if (!parsedData) return
+
+    const validateResult = validateParams(parsedData, res, updateArticleSchema)
 
     if (!validateResult.valid) return;
 

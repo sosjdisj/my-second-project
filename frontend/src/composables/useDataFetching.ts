@@ -8,7 +8,7 @@
 import { ref, onMounted } from 'vue'
 import { usePageControl } from '@/composables/usePageControl'
 import { get, useCacheWithPagination } from '@/services/apiUtils'
-import { useCounterStore } from '@/stores/counter'
+import { useCacheStore } from '@/stores/cache'
 
 export function useDataFetching<T>(cacheKey: string, apiPath: string) {
   // 分页控制
@@ -17,7 +17,7 @@ export function useDataFetching<T>(cacheKey: string, apiPath: string) {
   const data = ref<T[]>([])
   // 分页信息
   const paginationInfo = ref({ page: 1, size: 10, total: 0 })
-  const store = useCounterStore()
+  const cacheStore = useCacheStore()
 
   /**
    * 获取分页数据
@@ -68,7 +68,7 @@ export function useDataFetching<T>(cacheKey: string, apiPath: string) {
    */
   const refreshData = async () => {
     // 清除缓存
-    store.clearCache(cacheKey)
+    cacheStore.clearCache(cacheKey)
     // 重置搜索状态
     resetSearch()
     // 重新获取数据

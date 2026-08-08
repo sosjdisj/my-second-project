@@ -1,36 +1,35 @@
 <template>
   <div class="home-container">
     <div class="header">
-      <h1>博客后台管理系统</h1>
-      <p class="subtitle">基于Vue3 + TypeScript + Ant Design Vue构建</p>
-      <p class="welcome">欢迎使用博客后台管理系统！在这里您可以轻松管理您的博客内容。</p>
+      <h1>全栈运营中台</h1>
+      <p class="subtitle">RBAC 权限引擎 · 向量知识库管控 · 多维数据看板</p>
     </div>
-    
+
     <div class="features">
       <a-card title="系统概述" style="margin-bottom: 20px;">
-        <p>这是一个专为博客设计的后台管理系统，提供了完整的文章管理、用户交互和数据统计功能。</p>
+        <p>面向内容运营场景的全栈管理系统，集成 JWT 双 Token 鉴权、RBAC 细粒度权限引擎、Markdown 智能切分与向量语义召回，为前台 AI 应用提供高质量知识源支撑。</p>
       </a-card>
-      
+
       <a-row :gutter="16">
         <a-col :span="8">
-          <a-card title="文章管理" bordered>
-            <p>• 文章发布与编辑</p>
-            <p>• 分类与标签管理</p>
-            <p>• 草稿箱功能</p>
+          <a-card title="内容与知识库" bordered>
+            <p>• 文章发布与 Markdown 切分</p>
+            <p>• 向量化写入 Qdrant 语义召回</p>
+            <p>• 分类 / 标签 / 草稿管理</p>
           </a-card>
         </a-col>
         <a-col :span="8">
-          <a-card title="用户互动" bordered>
-            <p>• 评论管理</p>
-            <p>• 留言处理</p>
-            <p>• 用户反馈</p>
+          <a-card title="权限与社区" bordered>
+            <p>• RBAC 角色-权限-资源模型</p>
+            <p>• 树洞 / 评论 / 留言审核</p>
+            <p>• 用户与黑名单管控</p>
           </a-card>
         </a-col>
         <a-col :span="8">
-          <a-card title="数据分析" bordered>
-            <p>• 访问统计</p>
-            <p>• 热门文章</p>
-            <p>• 用户行为分析</p>
+          <a-card title="数据运营" bordered>
+            <p>• 多维数据可视化看板</p>
+            <p>• 自定义字段 Excel 导出</p>
+            <p>• 接口限流与安全防御</p>
           </a-card>
         </a-col>
       </a-row>
@@ -69,16 +68,6 @@ const ACol = Col;
       font-size: 1.2em;
       opacity: 0.9;
       margin-bottom: 15px;
-    }
-    
-    .welcome {
-      font-size: 1.1em;
-      opacity: 0.95;
-      margin-top: 15px;
-      padding: 10px 20px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 6px;
-      display: inline-block;
     }
   }
   

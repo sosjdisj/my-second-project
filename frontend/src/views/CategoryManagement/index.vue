@@ -10,6 +10,7 @@
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView" />
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <ViewModal :title="title" :text="text" :open="open" @update:open="handleOpen" :name="name" />
 
@@ -33,6 +34,10 @@
             </template>
 
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('分类管理')" @close="closeExportModal" />
     </div>
 </template>
 
@@ -48,17 +53,22 @@
     import CommonAddModal from '@/components/business/CommonAddModal.vue'
     import TableSwitchCell from '@/components/ui/TableSwitchCell.vue'
     import ListAselect from '@/components/ui/ListAselect.vue'
+    import ExportModal from '@/components/ui/ExportModal.vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
     import { onMounted } from 'vue';
 
     const { filters, state, categoryList, hasSelected, tableLoading, toggle,
         title, name, open, text, formControls, modalOpen, options, categoryOptions, editData,
         columns, handSearch, handReset, onSelectChange, refreshCategorys, handleModalOpen,
         handleAdd, openEditModalAndLoadData,updateForm,
-        start, getCategoryList, onDelete, handleOpen, handleView, handSwitch, paginationInfo } = useCategoryManagement()
+        start, getCategoryList, onDelete, handleOpen, handleView, handSwitch, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport } = useCategoryManagement()
 
     onMounted(async () => {
         await getCategoryList()
     })
 </script>
 
-<style lang="less"></style>
+<style lang="less">
+</style>

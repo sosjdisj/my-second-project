@@ -14,8 +14,8 @@ router.get('/filter', verifyPermission('comment:filter'), asyncHandler(commentsC
 //获取单个评论详情
 router.get('/:id', verifyPermission('comment:view'), asyncHandler(commentsController.getCommentById))
 
-// //批量审核评论
-// router.post('/review', verifyPermission('comment:review'), asyncHandler(commentsController.reviewComments))
+//批量审核评论
+router.post('/review', verifyPermission('comment:review'), asyncHandler(commentsController.reviewComments))
 
 //删除评论（支持批量）
 router.delete('', verifyPermission('comment:delete'), asyncHandler(commentsController.deleteComments))

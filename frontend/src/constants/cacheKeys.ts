@@ -10,7 +10,8 @@ export const CACHE_KEYS = {
     ROLE_LIST: 'role',
     MENU_MANAGE_LIST: 'menu_manage_list',
     PERMISSION_LIST: 'permission_list',
-    BLACK_LIST: 'black_list'
+    BLACK_LIST: 'black_list',
+    SONGS_LIST: 'songs_list'
 }
 
 export const statusMap = {

@@ -10,6 +10,7 @@
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView()" />
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <ViewModal :title="title" :text="text" :open="open" @update:open="handleOpen" :name="name" />
 
@@ -32,6 +33,10 @@
 
             </template>
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('标签管理')" @close="closeExportModal" />
     </div>
 </template>
 
@@ -48,15 +53,21 @@
     import TableSwitchCell from '@/components/ui/TableSwitchCell.vue'
     import CommonAddModal from '@/components/business/CommonAddModal.vue'
     import ListAselect from '@/components/ui/ListAselect.vue'
+    import ExportModal from '@/components/ui/ExportModal.vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
 
     const { filters, state, tagsList, hasSelected, tableLoading, toggle, options, tagOptions,
         columns, text, open, title, name, formControls, modalOpen, editData, handSearch, handReset, onSelectChange,
         handSwitch, openEditModalAndLoadData, updateForm,
-        refreshTags, start, getTagList, onDelete, handleOpen, handleView, handleModalOpen, handleAdd, paginationInfo } = useTagManagement()
+        refreshTags, start, getTagList, onDelete, handleOpen, handleView, handleModalOpen, handleAdd, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
+    } = useTagManagement()
 
     onMounted(async () => {
         await getTagList()
     })
 </script>
 
-<style lang="less" scoped></style>
+<style lang="less" scoped>
+</style>

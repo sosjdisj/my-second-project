@@ -1,13 +1,13 @@
-import { useCounterStore } from '@/stores/counter'
+import { useCacheStore } from '@/stores/cache'
 import service from '@/services/axios'
 
-function getStore() {
-    return useCounterStore()
+function getCacheStore() {
+    return useCacheStore()
 }
 
 //缓存函数(get)
 export async function useCacheWithPagination(CACHE_NAME: string, key: string, path: string, page?: string) {
-    const store = getStore()
+    const store = getCacheStore()
     //拿缓存
     const getCacheItem = store.getCache(CACHE_NAME, key)
     if (getCacheItem) {

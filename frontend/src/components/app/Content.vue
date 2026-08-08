@@ -3,7 +3,7 @@
         <div :class="['Topone', { 'collapsed': state.collapsed }]">
             <div class="title">
                 <div class="avatar-wrapper">
-                    <img src="/src/ass/2.png" alt="Ruyu-blog" class="logo-avatar">
+                    <img src="/2.png" alt="Ruyu-blog" class="logo-avatar">
                 </div>
                 <h3>Ruyu-blog</h3>
             </div>
@@ -61,7 +61,6 @@
         MailOutlined,
         CalendarOutlined,
         AppstoreOutlined,
-        SettingOutlined,
         MenuUnfoldOutlined,
         MenuFoldOutlined,
         CloseOutlined,
@@ -78,12 +77,13 @@
         MenuOutlined,
         TeamOutlined,
         LockOutlined,
-        FileSearchOutlined,
-        UserAddOutlined
+        UserAddOutlined,
+        CustomerServiceOutlined
     } from '@ant-design/icons-vue';
-    import { useCounterStore } from '@/stores/counter'
+    import { useUserStore } from '@/stores/user'
+    import { post } from '@/services/apiUtils'
 
-    const store = useCounterStore()
+    const userStore = useUserStore()
     const router = useRouter()
     const route = useRoute()
     const active = ref<string>('/home')
@@ -168,6 +168,12 @@
                     title: '黑名单管理',
                     icon: () => h(LockOutlined),
                 },
+                {
+                    key: '/songAdd',
+                    label: '新增歌曲',
+                    title: '新增歌曲',
+                    icon: () => h(CustomerServiceOutlined),
+                },
             ],
         },
         {
@@ -214,12 +220,6 @@
             label: '数据大屏',
             title: '数据大屏',
         },
-        {
-            key: 'sub5',
-            icon: () => h(SettingOutlined),
-            label: '跳转前台',
-            title: '跳转前台',
-        },
     ]);
     const arr = reactive<Array<{ key: string, label: string, title: string }>>([
         {
@@ -249,9 +249,17 @@
             router.push(key)
         }
     }
-    const handLogout = () => {
-        localStorage.removeItem('adminToken')
-        store.adminToken = ''
+    const handLogout = async () => {
+        try {
+            // 通知后端把 refreshToken 加入黑名单（Cookie 会被自动带上）
+            await post({}, '/login/logout')
+        } catch {
+            // 后端不可达也不阻塞前端登出
+        } finally {
+            localStorage.removeItem('adminToken')
+            userStore.clearUserInfo()
+            router.replace('/login')
+        }
     }
     const handBack = (key: string, index: number) => {
         if (key) {

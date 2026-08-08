@@ -1,8 +1,14 @@
 /**
- * 构建正则查询条件
+ * 转义字符串中的正则元字符，避免用户输入被当作正则解析（防 NoSQL 注入 / ReDoS）
+ */
+export const escapeRegex = (value: string) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * 构建正则查询条件（输入已转义，仅做大小写不敏感的子串匹配）
  */
 const buildRegexQuery = (value: string) => ({
-    $regex: `${value}`,
+    $regex: escapeRegex(value),
     $options: 'i'
 });
 

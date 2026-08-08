@@ -106,6 +106,20 @@ export interface BlackList {
     createdAt: Date,
 }
 
+// 定义歌曲数据接口
+export interface Song {
+    id: string;
+    _id: string;
+    name: string;
+    singer: string;
+    cover: string;
+    duration: string;
+    song_tags: string;
+    playlist_id: string;
+    lrc: string;
+    lrcPath: string;
+}
+
 // 1. 统计卡片类型
 interface StatCardItem {
     label: string;

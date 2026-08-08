@@ -69,7 +69,8 @@
         open, name, title, text, columns, options1, options2, formControls, modalOpen, editData,
         handleView, handSearch, handReset, refreshMenu, handleOpen, onSelectChange,
         onDelete, getStatusClass, getMenuList, handSwitch, handleModalOpen, handleAdd, updateForm,
-        openEditModalAndLoadData, paginationInfo } = useMenuManage()
+        openEditModalAndLoadData, paginationInfo
+    } = useMenuManage()
 
     onMounted(async () => {
         await getMenuList()

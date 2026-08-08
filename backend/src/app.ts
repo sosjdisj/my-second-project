@@ -1,11 +1,16 @@
 import express from 'express';
 import cors from 'cors'
 import dotenv from 'dotenv';
+import helmet from 'helmet'
 import { initRoutes } from '@/routes/index'
 import { connectDB } from '@/config/db'
 import { errorHandler } from '@/middleware/errorHandler'
 import { expressjwt } from 'express-jwt';
-import cookieParser from 'cookie-parser'; // 1. 引入
+import cookieParser from 'cookie-parser';
+import { corsOptions } from '@/config/cors'
+import { UPLOAD_DIR, LYRICS_DIR } from '@/config/upload'
+import { ACCESS_JWT_SECRET } from '@/config/jwt'
+import logger from '@/utils/logger'
 
 // 加载环境变量
 dotenv.config();
@@ -13,25 +18,28 @@ dotenv.config();
 // 2. 创建 Express 应用实例
 const app = express();
 
-app.use(cors({
-    origin: 'http://localhost:5173',
-    credentials: true
-}))
-app.use(express.json());
-app.use(cookieParser()); // 2. 在路由和静态资源之前挂载
+// 安全 HTTP 头（CSP、X-Frame-Options、X-Content-Type-Options 等）
+app.use(helmet())
 
-app.use('/uploads', express.static('D:/图片'));
+app.use(cors(corsOptions))
+app.use(express.json());
+app.use(cookieParser());
+
+// 静态资源：头像 / 封面图、歌词文件
+app.use('/uploads', express.static(UPLOAD_DIR));
+app.use('/lyrics', express.static(LYRICS_DIR));
 
 // 3. 定义端口号（建议用 3000 以上，避免和前端端口冲突）
 const port = 3002;
 
-// 使用JWT解析中间件
+// 使用JWT解析中间件（仅校验 access token，refresh 走专用接口）
 app.use(expressjwt({
-    secret: process.env.JWT_SECRET || 'your_fallback_secret', // 你的加密密钥
-    algorithms: ['HS256'], // 指定算法，HS256 是最常用的
+    secret: ACCESS_JWT_SECRET,
+    algorithms: ['HS256'],
 }).unless({
     path: [
         '/api/login',
+        '/api/login/logout',
         '/api/login/refresh-token',
     ]
 }));
@@ -45,5 +53,5 @@ initRoutes(app)
 app.use(errorHandler);
 
 app.listen(port, () => {
-    console.log(`Express 服务已启动：http://localhost:${port}`);
-})
+    logger.info(`Express 服务已启动：http://localhost:${port}`);
+});

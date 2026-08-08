@@ -1,9 +1,11 @@
 import { CACHE_KEYS } from '@/constants/cacheKeys'
 import { useDataFetching } from '@/composables/useDataFetching'
+import { useExport, type ExportColumn } from '@/composables/useExport'
+import { get } from '@/services/apiUtils'
 import type { DataType } from '@/types/api'
 import { useListManagement } from '@/composables/useListManagement'
 import { computed, ref } from 'vue';
-import { useCounterStore } from '@/stores/counter'
+import { useUIStore } from '@/stores/ui'
 import { useView } from '@/composables/useView';
 import { formatListData, filterNullFields } from '@/utils/dataHelpers'
 
@@ -42,12 +44,20 @@ export function useUserMessage() {
         },
     ]
 
+    // 导出列配置（操作列不适合导出）
+    const exportColumns: ExportColumn[] = [
+        { title: '编号', dataIndex: 'id' },
+        { title: '留言用户', dataIndex: 'username' },
+        { title: '留言内容', dataIndex: 'content' },
+        { title: '留言时间', dataIndex: 'timestamp' },
+    ]
+
     const filters = ref<Record<string, any>>({
         username: null
     })
 
-    const store = useCounterStore()
-    const toggle = computed(() => store.toggle)
+    const uiStore = useUIStore()
+    const toggle = computed(() => uiStore.toggle)
 
     const { data: userCommentsData, page, fetchData,
         searchData, refreshData: refreshDataFromFetching, paginationInfo
@@ -73,6 +83,20 @@ export function useUserMessage() {
             )
         }
     }
+
+    // 获取全部数据（用于"导出全部"）
+    const fetchAllData = async () => {
+        const result = await get(USER_COMMENTS_PATH, { page: 1, size: 9999 })
+        if (result.success && result.data?.data?.list) {
+            return formatListData(result.data.data.list, 1)
+        }
+        return []
+    }
+
+    const {
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
+    } = useExport(exportColumns, () => userCommentsData.value, fetchAllData)
 
     const handSearch = async () => {
         // 过滤掉空值字段
@@ -128,5 +152,14 @@ export function useUserMessage() {
         refreshUserMessage,
         loadAndUpdateUserCommentsData,
         paginationInfo,
+        // 导出相关
+        exportLoading,
+        modalVisible,
+        exportRange,
+        checkedFields,
+        exportableColumns,
+        openExportModal,
+        closeExportModal,
+        doExport
     }
 }

@@ -12,6 +12,7 @@
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView" />
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <ViewModal :title="title" :text="text" :open="open" @update:open="handleOpen" :name="name" />
 
@@ -36,6 +37,10 @@
             </template>
 
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('权限管理')" @close="closeExportModal" />
     </div>
 </template>
 
@@ -49,13 +54,18 @@
     import TableActionButtons from '@/components/ui/TableActionButtons.vue'
     import ViewModal from '@/components/ui/ViewModal.vue'
     import CommonAddModal from '@/components/business/CommonAddModal.vue'
+    import ExportModal from '@/components/ui/ExportModal.vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
     import { usePermissionManager } from '@/views/PermissionManager/usePermissionManager'
     import { onMounted } from 'vue'
 
     const { filters, permissonList, toggle, tableLoading, state, hasSelected, start,
         open, name, title, text, columns, options, formControls, modalOpen, editData,
         handleView, handSearch, handReset, refreshPermisson, handleOpen, onSelectChange,
-        onDelete, getStatusClass, getPermissonList, handleModalOpen, handleAdd, updateForm, openEditModalAndLoadData, paginationInfo } = usePermissionManager()
+        onDelete, getStatusClass, getPermissonList, handleModalOpen, handleAdd, updateForm, openEditModalAndLoadData, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
+    } = usePermissionManager()
 
     onMounted(async () => {
         await getPermissonList()

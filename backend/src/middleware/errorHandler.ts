@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import logger from '@/utils/logger'
 
 /**
  * Express 全局错误处理中间件（必须放在所有路由之后）
@@ -13,8 +14,7 @@ export const errorHandler = (
     res: Response,
     next: NextFunction
 ) => {
-    // 企业级：打印错误日志（生产环境建议用 winston/pino 等日志库）
-    console.error(`[全局错误] ${req.method} ${req.originalUrl}`, err);
+    logger.error(`全局错误 ${req.method} ${req.originalUrl}`, err);
 
     // 统一返回格式
     const statusCode = err.status || 500; // 自定义状态码优先，否则500

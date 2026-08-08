@@ -1,9 +1,11 @@
 import { ref, computed } from "vue";
 import { useListManagement } from '@/composables/useListManagement'
 import { useDataFetching } from "@/composables/useDataFetching";
+import { useExport, type ExportColumn } from '@/composables/useExport'
+import { get } from '@/services/apiUtils'
 import { CACHE_KEYS, tagCategoryStatusMap, tagCategoryStatusValueToKey } from '@/constants/cacheKeys'
 import type { TagsCategorysList } from "@/types/api";
-import { useCounterStore } from '@/stores/counter'
+import { useUIStore } from '@/stores/ui'
 import { useView } from '@/composables/useView'
 import { useModal } from '@/composables/useModal'
 import { useEditModal } from '@/composables/useEditModal'
@@ -26,6 +28,16 @@ export function useTagManagement() {
         { title: '操作', dataIndex: 'operation', align: 'center' }
     ]
 
+    // 导出列配置（操作列不适合导出）
+    const exportColumns: ExportColumn[] = [
+        { title: '编号', dataIndex: 'id' },
+        { title: '标签名', dataIndex: 'name' },
+        { title: '标签描述', dataIndex: 'desc' },
+        { title: '标签图标', dataIndex: 'icon' },
+        { title: '是否通过', dataIndex: 'status' },
+        { title: '创建时间', dataIndex: 'createTime' },
+    ]
+
     const options = ref<SelectProps['options']>([
         { value: 'ACTIVE', label: '是' },
         { value: 'INACTIVE', label: '否' },
@@ -46,8 +58,8 @@ export function useTagManagement() {
         { label: '是否通过', attr: 'status', type: 'switch' as const, checkedChildren: '是', unCheckedChildren: '否' },
     ]
 
-    const store = useCounterStore()
-    const toggle = computed(() => store.toggle)
+    const uiStore = useUIStore()
+    const toggle = computed(() => uiStore.toggle)
 
     const { data: tagsList, page, fetchData, searchData, refreshData: refreshDataFromFetching, paginationInfo } = useDataFetching<TagsCategorysList>(CACHE_KEYS.TAGS_LIST, TAGS_PATH)
 
@@ -72,6 +84,22 @@ export function useTagManagement() {
                 refreshDataFn: refreshDataFromFetching
             }
         )
+
+    // 获取全部数据（用于"导出全部"）
+    const fetchAllData = async () => {
+        const result = await get(TAGS_PATH, { page: 1, size: 9999 })
+        if (result.success && result.data?.data?.list) {
+            return formatListData(
+                mapField(result.data.data.list, 'status', tagCategoryStatusMap), 1
+            )
+        }
+        return []
+    }
+
+    const {
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
+    } = useExport(exportColumns, () => tagsList.value, fetchAllData)
 
     const {
         open,
@@ -184,5 +212,14 @@ export function useTagManagement() {
         updateForm,
         openEditModalAndLoadData,
         paginationInfo,
+        // 导出相关
+        exportLoading,
+        modalVisible,
+        exportRange,
+        checkedFields,
+        exportableColumns,
+        openExportModal,
+        closeExportModal,
+        doExport
     }
 }

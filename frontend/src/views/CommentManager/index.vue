@@ -10,6 +10,13 @@
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
                 :delete-loading="state.loading" :showAdd="false" :showEdit="false" @delete="start" @edit=""
                 @view="handleView" />
+            <a-space>
+                <a-button type="primary" :disabled="!hasSelected" :loading="reviewLoading"
+                    @click="handleReview('APPROVED')">批量通过</a-button>
+                <a-button danger :disabled="!hasSelected" :loading="reviewLoading"
+                    @click="handleReview('REJECTED')">批量拒绝</a-button>
+            </a-space>
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <ViewModal :title="title" :text="text" :open="open" @update:open="handleOpen" :name="name" />
         </ContentBox>
@@ -36,12 +43,16 @@
                 </template>
 
                 <template v-if="column.dataIndex === 'reviewStatus'">
-                    <a-tag :color="getStatusClass(record.reviewStatus)">{{
+                    <a-tag :color="getAuditStatusColor(record.reviewStatus)">{{
                         record.reviewStatus }}</a-tag>
                 </template>
             </template>
 
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('评论管理')" @close="closeExportModal" />
     </div>
 </template>
 
@@ -55,12 +66,17 @@
     import TableActionButtons from '@/components/ui/TableActionButtons.vue'
     import TableAvatarColumn from '@/components/ui/TableAvatarColumn.vue'
     import { useCommentManager } from '@/views/CommentManager/useCommentManager'
+    import ExportModal from '@/components/ui/ExportModal.vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
     import { onMounted } from 'vue'
 
     const { filters, toggle, hasSelected, tableLoading, state,
         title, name, open, text, columns, commentList, onDelete,
         start, handReset, handSearch, refreshComment, handleView,
-        handleOpen, onSelectChange, getStatusClass, getCommentList, paginationInfo } = useCommentManager()
+        handleOpen, onSelectChange, getAuditStatusColor, handleReview, reviewLoading,
+        getCommentList, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport } = useCommentManager()
 
     onMounted(async () => {
         await getCommentList()

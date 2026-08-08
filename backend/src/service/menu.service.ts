@@ -1,4 +1,5 @@
 import Menu from '@/models/Menu'
+import { escapeRegex } from '@/utils/queryBuilder'
 
 /**
  * 获取所有菜单列表
@@ -47,8 +48,8 @@ export async function getFilteredMenus(
 ) {
     const skip = (page - 1) * size;
 
-    // 1. 构建动态正则条件
-    const regex = (val: string) => ({ $regex: val, $options: 'i' });
+    // 1. 构建动态正则条件（用户输入已转义，防 NoSQL 注入）
+    const regex = (val: string) => ({ $regex: escapeRegex(val), $options: 'i' });
 
     // 2. 核心逻辑：使用 $or 同时匹配父级字段或子级字段，并过滤已删除的数据
     const query: any = { $and: [{ deleted: { $ne: true } }] };
@@ -113,33 +114,37 @@ export async function getMenuById(id: string) {
 }
 
 /**
- * 创建菜单
- * @param menuName - 菜单名称
- * @param routePath - 路由路径
- * @param componentPath - 组件路径
- * @param menuStatus - 菜单状态
- * @param hidden - 是否隐藏
- * @param menuDesc - 菜单描述
- * @param children - 子菜单数组
+ * 创建菜单（支持一级菜单和二级菜单）
+ * @param data - 菜单数据
+ * @param parentId - 父级菜单 ID（可选）。为空则创建一级菜单，传值则作为对应父级的子菜单
+ * @returns 父级菜单不存在或已删除时返回 false
  */
 export async function createMenu(
-    menuName: string,
-    routePath: string,
-    componentPath: string,
-    menuStatus: string,
-    hidden: boolean,
-    menuDesc: string,
-    // children?: any[]
-) {
-    await Menu.create({
-        menuName,
-        routePath,
-        componentPath,
-        menuStatus,
-        hidden,
-        menuDesc,
-        // ...(children && { children }),
-    })
+    data: {
+        menuName: string,
+        routePath: string,
+        componentPath: string,
+        menuStatus: string,
+        hidden: boolean,
+        menuDesc: string,
+    },
+    parentId?: string
+): Promise<boolean> {
+    // 无父级 → 创建一级菜单
+    if (!parentId) {
+        await Menu.create(data)
+        return true
+    }
+
+    // 有父级 → 作为子菜单 $push 进父级的 children（显式补全时间戳与软删除标记）
+    const now = new Date()
+    const child = { ...data, createTime: now, updateTime: now, deleted: false }
+    const result = await Menu.updateOne(
+        { _id: parentId, deleted: { $ne: true } },
+        { $push: { children: child } }
+    )
+
+    return result.modifiedCount > 0
 }
 
 /**

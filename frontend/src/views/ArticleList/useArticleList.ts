@@ -1,7 +1,9 @@
 import { CACHE_KEYS, statusMap, statusTextToValue } from '@/constants/cacheKeys'
 import { useDataFetching } from '@/composables/useDataFetching'
 import { useListManagement } from '@/composables/useListManagement'
-import { useCounterStore } from '@/stores/counter'
+import { useExport, type ExportColumn } from '@/composables/useExport'
+import { get } from '@/services/apiUtils'
+import { useUIStore } from '@/stores/ui'
 import type { Article } from '@/types/api'
 import type { SelectProps } from 'ant-design-vue'
 import { ref, computed } from 'vue'
@@ -10,8 +12,8 @@ import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
 
 export function useArticleList() {
     const router = useRouter()
-    const store = useCounterStore()
-    const toggle = computed(() => store.toggle)
+    const uiStore = useUIStore()
+    const toggle = computed(() => uiStore.toggle)
     const ARTICLES_PATH = '/article'
     const ARTICLES_BATCH = '/article/batch'
     const ARTICLES_FILTER_PATH = '/article/filter'
@@ -82,6 +84,34 @@ export function useArticleList() {
         { title: '操作', dataIndex: 'operation', key: 'operation', align: 'center' },
     ]
 
+    // 导出列配置（封面和操作列不适合导出）
+    const exportColumns: ExportColumn[] = [
+        { title: '编号', dataIndex: 'id' },
+        { title: '标题', dataIndex: 'title' },
+        { title: '分类', dataIndex: 'category' },
+        { title: '标签', dataIndex: 'tag' },
+        { title: '状态', dataIndex: 'status' },
+        { title: '访问量', dataIndex: 'pageViews' },
+        { title: '作者', dataIndex: 'author' },
+        { title: '发布时间', dataIndex: 'published' },
+    ]
+
+    // 获取全部数据（用于"导出全部"）
+    const fetchAllData = async () => {
+        const result = await get(ARTICLES_PATH, { page: 1, size: 9999 })
+        if (result.success && result.data?.data?.list) {
+            return formatListData(
+                mapField(result.data.data.list, 'status', statusMap), 1
+            )
+        }
+        return []
+    }
+
+    const {
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
+    } = useExport(exportColumns, () => articleData.value, fetchAllData)
+
     const loadAndUpdateArticleData = async () => {
         const paginatedArticleData = await fetchData()
         if (paginatedArticleData[DATA_KEY]) {
@@ -117,8 +147,8 @@ export function useArticleList() {
     }
 
     const handShowmodal = (img: string) => {
-        store.clickedImage = img
-        store.isOverlayModel = true
+        uiStore.clickedImage = img
+        uiStore.isOverlayModel = true
     }
 
     return {
@@ -145,6 +175,15 @@ export function useArticleList() {
         handShowmodal,
         handleEditJump,
         handlePageChange,
-        paginationInfo
+        paginationInfo,
+        // 导出相关
+        exportLoading,
+        modalVisible,
+        exportRange,
+        checkedFields,
+        exportableColumns,
+        openExportModal,
+        closeExportModal,
+        doExport
     }
 }

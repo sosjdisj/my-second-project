@@ -1,6 +1,6 @@
 import axios from "axios";
 import { ElMessage } from 'element-plus'
-import { useCounterStore } from '@/stores/counter'
+import { useUserStore } from '@/stores/user'
 
 const service = axios.create({
     baseURL: 'http://localhost:3002/api',
@@ -68,10 +68,8 @@ service.interceptors.response.use(
 
                         // 3. 续签成功：更新本地存储
                         localStorage.setItem('adminToken', newToken);
-                        const store = useCounterStore();
-                        store.adminToken = newToken
-                        store.username = Data.username
-                        store.avatar = Data.avatar
+                        const store = useUserStore();
+                        store.setUserInfo(newToken, Data.username, Data.avatar)
 
                         // 4. 关键：修改原请求的 Header，并重新发起请求
                         config.headers.Authorization = `Bearer ${newToken}`;
@@ -84,8 +82,11 @@ service.interceptors.response.use(
                 } catch (refreshError) {
                     // 5. 续签失败：说明长 Token 也过期了，必须重新登录
                     localStorage.removeItem('adminToken');
+                    const store = useUserStore();
+                    store.clearUserInfo();
                     ElMessage.error('登录已过期，请重新登录');
-                    // 这里可以执行跳转登录页的逻辑，例如：window.location.href = '/login'
+                    // 用 hash 跳转避免在 axios 模块 import router 造成循环依赖
+                    window.location.hash = '#/login';
                     return Promise.reject(refreshError);
                 }
             } else {

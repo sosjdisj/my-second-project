@@ -55,17 +55,15 @@
                     <div class="form-col full-width">
                         <div class="box">
                             <label>头像上传：</label>
-                            <div class="avatar-upload-wrapper">
-                                <div class="avatar-preview" @click="handUploadAvatar">
-                                    <img v-if="avatarPreview" :src="avatarPreview" alt="avatar" class="avatar-image" />
-                                    <div v-else class="avatar-placeholder">
-                                        <plus-outlined></plus-outlined>
-                                        <div class="upload-text">点击上传头像</div>
-                                    </div>
-                                </div>
-                                <input ref="fileInput" type="file" accept="image/*" style="display: none"
-                                    @change="handleAvatarSelect" />
-                            </div>
+                            <FileUploadBox
+                                accept="image/*"
+                                placeholder="点击上传头像"
+                                :size="128"
+                                v-model:preview="avatarPreview"
+                                v-model:file-name="avatarFileName"
+                                @select="onAvatarSelect"
+                                @remove="onAvatarRemove"
+                            />
                         </div>
                     </div>
                 </div>
@@ -80,21 +78,20 @@
 </template>
 
 <script lang="ts" setup>
-    import { PlusOutlined } from '@ant-design/icons-vue';
     import InputField from '@/components/ui/InputField.vue';
     import PasswordField from '@/components/ui/PasswordField.vue';
+    import FileUploadBox from '@/components/ui/FileUploadBox.vue';
     import { useUserForm } from './useUserForm';
 
     const {
         submitting,
-        avatarPreview,
+        avatarPreview, avatarFileName,
+        onAvatarSelect, onAvatarRemove,
         errors,
         formState,
         roleOptions,
         statusOptions,
         validateField,
-        handUploadAvatar,
-        handleAvatarSelect,
         onSubmit,
         onReset,
     } = useUserForm();
@@ -178,44 +175,6 @@
             .error-msg {
                 color: #ff4d4f;
                 font-size: 12px;
-            }
-        }
-
-        .avatar-upload-wrapper {
-            .avatar-preview {
-                width: 128px;
-                height: 128px;
-                border: 1px dashed #d9d9d9;
-                border-radius: 8px;
-                overflow: hidden;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: border-color 0.3s;
-
-                &:hover {
-                    border-color: #1890ff;
-                }
-
-                .avatar-image {
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                }
-
-                .avatar-placeholder {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    justify-content: center;
-                    color: rgba(0, 0, 0, 0.45);
-
-                    .upload-text {
-                        margin-top: 8px;
-                        font-size: 12px;
-                    }
-                }
             }
         }
 

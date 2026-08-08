@@ -4,8 +4,8 @@
             <slot></slot>
         </div>
         <div class="screen-toggle-container">
-            <a-tooltip :title="store.toggle ? '隐藏搜索' : '显示搜索'">
-                <a-button shape="circle" :icon="h(SearchOutlined)" @click="store.toggle = !store.toggle" />
+            <a-tooltip :title="uiStore.toggle ? '隐藏搜索' : '显示搜索'">
+                <a-button shape="circle" :icon="h(SearchOutlined)" @click="uiStore.toggle = !uiStore.toggle" />
             </a-tooltip>
             <a-tooltip title="刷新">
                 <a-button shape="circle" :icon="h(SyncOutlined)" @click="refresh" />
@@ -17,9 +17,9 @@
 <script lang="ts" setup>
     import { SearchOutlined, SyncOutlined } from '@ant-design/icons-vue';
     import { h } from 'vue'
-    import { useCounterStore } from '@/stores/counter'
+    import { useUIStore } from '@/stores/ui'
 
-    const store = useCounterStore()
+    const uiStore = useUIStore()
 
     const emit = defineEmits(['refresh'])
 

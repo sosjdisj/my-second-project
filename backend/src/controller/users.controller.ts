@@ -1,5 +1,5 @@
 import * as usersService from '@/service/users.service'
-import { validateParams } from '@/utils/validateQueryParams'
+import { validateParams, safeJsonParse } from '@/utils/validateQueryParams'
 import { Request, Response } from 'express';
 import { userValidationSchem } from '@/utils/validationSchemas'
 import { userFilterSchema } from '@/utils/validationSchemas'
@@ -62,7 +62,10 @@ export async function getUserById(req: Request, res: Response) {
  * @returns 创建成功提示
  */
 export async function createUser(req: Request, res: Response) {
-    const validateResult = validateParams(JSON.parse(req.body.data), res, userValidationSchem)
+    const parsedData = safeJsonParse(req.body.data, res)
+    if (!parsedData) return
+
+    const validateResult = validateParams(parsedData, res, userValidationSchem)
 
     if (!validateResult.valid) return;
 

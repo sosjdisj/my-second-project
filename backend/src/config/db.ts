@@ -2,6 +2,7 @@ import mongoose from 'mongoose'
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import logger from '@/utils/logger'
 
 dotenv.config();
 
@@ -14,9 +15,9 @@ const connectDB = async () => {
         const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/myblog';
         const conn = await mongoose.connect(mongoURI);
 
-        console.log(`MongoDB 连接成功: ${conn.connection.host}`);
+        logger.info(`MongoDB 连接成功: ${conn.connection.host}`);
     } catch (error) {
-        console.error(`MongoDB 连接失败`);
+        logger.error('MongoDB 连接失败:', error)
     }
 };
 

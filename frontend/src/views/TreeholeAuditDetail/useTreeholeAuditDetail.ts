@@ -1,8 +1,9 @@
-import { useRoute, useRouter } from 'vue-router'
-import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { computed } from 'vue'
 import type { TreeHoleComment } from '@/types/api'
 import { useDetailFetching } from '@/composables/useDetailFetching'
-import { auditStatusMap, auditStatusValueToKey, CACHE_KEYS } from '@/constants/cacheKeys'
+import { auditStatusMap, CACHE_KEYS } from '@/constants/cacheKeys'
+import { getAuditStatusColor } from '@/utils/statusHelpers'
 import { post } from '@/services/apiUtils'
 import { mapField } from '@/utils/dataHelpers'
 import { ElMessage } from 'element-plus'
@@ -29,12 +30,17 @@ export function useTreeholeAuditDetail() {
         return Array.isArray(queryId) ? String(queryId[0]) : String(queryId)
     })
 
-    const StatusColor = computed(() => detail.value?.reviewStatus === '待审核')
+    // 仅"待审核"时显示审核按钮
+    const StatusColor = computed(() => detail.value?.reviewStatus === auditStatusMap.PENDING)
 
-    const handleAudit = async (reviewStatus: string) => {
-        const result = await post({ id, reviewStatus }, TREEHOLE_REVIEW)
+    const handleAudit = async (reviewStatus: 'APPROVED' | 'REJECTED') => {
+        const result = await post({ id: id.value, reviewStatus }, TREEHOLE_REVIEW)
         if (result.success) {
             ElMessage.success(result.message)
+            // 本地更新状态：按钮自动隐藏，标签展示新状态
+            if (detail.value) {
+                detail.value = { ...detail.value, reviewStatus: auditStatusMap[reviewStatus] }
+            }
         }
     }
 
@@ -44,26 +50,13 @@ export function useTreeholeAuditDetail() {
         }
     }
 
-    const getStatusClass = (status?: string) => {
-        switch (status) {
-            case '通过':
-                return 'green'
-            case '待审核':
-                return 'orange'
-            case '禁用':
-                return 'red'
-            default:
-                return ''
-        }
-    }
-
     return {
         detail,
         id,
         StatusColor,
         APPROVED,
         REJECTED,
-        getStatusClass,
+        getAuditStatusColor,
         handleAudit,
         loadTreeHoleDetail
     }

@@ -2,6 +2,7 @@ import { prisma } from '@/config/db'
 import type { user_account_status } from '@prisma/client'
 import Role from '@/models/Roles'
 import bcrypt from 'bcryptjs'
+import { escapeRegex } from '@/utils/queryBuilder'
 
 /**
  * 分页获取用户列表
@@ -163,7 +164,7 @@ export async function getFilteredData(
     // 1. 根据角色名称模糊查询角色ID列表
     let roleIdFilter: string[] | undefined;
     if (roleName) {
-        const roles = await Role.find({ roleName: { $regex: roleName, $options: 'i' } });
+        const roles = await Role.find({ roleName: { $regex: escapeRegex(roleName), $options: 'i' } });
         roleIdFilter = roles.map(r => r.id.toString());
     }
 

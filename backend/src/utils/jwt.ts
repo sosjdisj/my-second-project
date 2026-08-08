@@ -1,69 +1,85 @@
 import jwt from "jsonwebtoken";
-import dotenv from 'dotenv';
+import {
+    ACCESS_JWT_SECRET,
+    REFRESH_JWT_SECRET,
+    ACCESS_TOKEN_EXPIRES_IN,
+    REFRESH_TOKEN_EXPIRES_IN,
+    TokenType
+} from '@/config/jwt'
+import logger from '@/utils/logger'
 
-// 加载环境变量
-dotenv.config();
-
-// 定义 Payload 的类型接口（明确可以存哪些字段）
-interface JwtPayload {
-    userId: number;       // 用户ID（MongoDB的_id是字符串）
-    username: string;
-    avatar: string | null  // 用户名
-    [key: string]: any;   // 可选：允许扩展其他字段
+/**
+ * JWT Payload 类型
+ * - tokenType：标记 token 用途，verify 时校验，避免 access / refresh 相互冒用
+ */
+export interface JwtPayload {
+    userId: number
+    username: string
+    avatar: string | null
+    tokenType: TokenType
+    [key: string]: any
 }
-
-// 从环境变量获取秘钥
-const JWT_SECRET = process.env.JWT_SECRET || 'my_very_strong_secret_key';
-//短token
-const ACCESS_TOKEN_EXPIRES_IN = '2h'
-//长token
-const REFRESH_TOKEN_EXPIRES_IN = '7d';
 
 /**
  * 生成 JWT Token（包含 accessToken 和 refreshToken）
- * @param payload - 要存入 Token 的用户信息
- * @returns accessToken 和 refreshToken
+ * - accessToken 用 ACCESS_JWT_SECRET 签发，有效期短
+ * - refreshToken 用 REFRESH_JWT_SECRET 签发，有效期长
+ * 两者 secret 隔离，且 payload 中带 tokenType 区分用途。
  */
-export function generateToken(payload: JwtPayload) {
-    const accessToken = jwt.sign(payload, JWT_SECRET, {
-        expiresIn: ACCESS_TOKEN_EXPIRES_IN
-    });
-    const refreshToken = jwt.sign(payload, JWT_SECRET, {
-        expiresIn: REFRESH_TOKEN_EXPIRES_IN
-    })
+export function generateToken(payload: Omit<JwtPayload, 'tokenType'>) {
+    const accessToken = jwt.sign(
+        { ...payload, tokenType: 'access' } as JwtPayload,
+        ACCESS_JWT_SECRET,
+        { expiresIn: ACCESS_TOKEN_EXPIRES_IN }
+    );
+    const refreshToken = jwt.sign(
+        { ...payload, tokenType: 'refresh' } as JwtPayload,
+        REFRESH_JWT_SECRET,
+        { expiresIn: REFRESH_TOKEN_EXPIRES_IN }
+    )
 
-    return {
-        accessToken,
-        refreshToken
-    }
+    return { accessToken, refreshToken }
 }
 
 /**
  * 仅生成短时效的访问令牌 (Access Token)
- * * 用于“无感续签”场景：当客户端的长 Token (Refresh Token) 校验通过后，
- * 调用此函数生成一个新的短 Token 返回给前端，以维持用户的登录状态。
- * * @param payload - 包含用户核心信息的对象（如 userId, username 等）
- * @returns 返回一个经过签名的新 Access Token 字符串
+ * 用于“无感续签”场景：refreshToken 校验通过后调用此函数签发新的 accessToken。
  */
-export function generateAccessToken(payload: JwtPayload) {
-    return jwt.sign(payload, JWT_SECRET, {
-        expiresIn: ACCESS_TOKEN_EXPIRES_IN // 比如 15m 或 2h
-    });
+export function generateAccessToken(payload: Omit<JwtPayload, 'tokenType'>) {
+    return jwt.sign(
+        { ...payload, tokenType: 'access' } as JwtPayload,
+        ACCESS_JWT_SECRET,
+        { expiresIn: ACCESS_TOKEN_EXPIRES_IN }
+    );
 }
 
 /**
- * 验证并解析 JWT Token
- * @param token - 前端传入的 Token 字符串
- * @returns 解析后的用户信息，无效或过期返回 null
+ * 校验并解析 token，附带 tokenType 校验，类型不匹配视为无效。
+ * @param token - token 字符串
+ * @param expectedType - 期望的 token 类型
+ * @returns 解析后的 payload，无效或过期返回 null
  */
-export function verifyToken(token: string): JwtPayload | null {
+function verifyTypedToken(token: string, expectedType: TokenType): JwtPayload | null {
     try {
-        return jwt.verify(token, JWT_SECRET) as JwtPayload;
+        const secret = expectedType === 'access' ? ACCESS_JWT_SECRET : REFRESH_JWT_SECRET
+        const decoded = jwt.verify(token, secret) as JwtPayload
+        if (decoded.tokenType !== expectedType) return null
+        return decoded
     } catch (err) {
-        console.error('Token 校验失败:', err);
-        return null;
+        logger.error(`[${expectedType} token] 校验失败:`, (err as Error).message)
+        return null
     }
 }
 
-// 导出秘钥供 express-jwt 中间件使用
-export { JWT_SECRET };
+/** 校验 access token */
+export function verifyToken(token: string): JwtPayload | null {
+    return verifyTypedToken(token, 'access')
+}
+
+/** 校验 refresh token */
+export function verifyRefreshToken(token: string): JwtPayload | null {
+    return verifyTypedToken(token, 'refresh')
+}
+
+// 导出 access secret 供 express-jwt 中间件使用
+export { ACCESS_JWT_SECRET }

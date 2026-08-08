@@ -13,7 +13,7 @@
             <div class="exit" @click="handRotateright">
                 <RedoOutlined />
             </div>
-            <div class="exit" @click="store.isOverlayModel = !store.isOverlayModel">
+            <div class="exit" @click="uiStore.isOverlayModel = !uiStore.isOverlayModel">
                 <CloseOutlined />
             </div>
         </div>
@@ -25,13 +25,13 @@
 
 <script lang="ts" setup>
     import { ref, computed } from 'vue'
-    import { useCounterStore } from '@/stores/counter'
+    import { useUIStore } from '@/stores/ui'
     import { CloseOutlined, UndoOutlined, RedoOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons-vue';
 
-    const store = useCounterStore()
+    const uiStore = useUIStore()
     const rotateValue = ref('0deg')
     const scaleValue = ref(1)
-    const viewingImage=computed(()=>store.clickedImage)
+    const viewingImage=computed(()=>uiStore.clickedImage)
     const modelStyle = computed(() => ({
         '--model-rotate': rotateValue.value,
         '--model-scale': scaleValue.value

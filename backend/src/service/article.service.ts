@@ -3,6 +3,7 @@ import Categories from '@/models/Categories'
 import Tags from '@/models/Tags'
 import { prisma } from '@/config/db'
 import { buildQuery } from '@/utils/queryBuilder';
+import { rebuildChunksForArticle } from '@/service/articleChunk.service'
 
 /**
  * 获取所有文章列表
@@ -220,7 +221,7 @@ export async function createArticle(data: {
         throw new Error('用户不存在');
     }
 
-    await Article.create({
+    const article = await Article.create({
         ...data,
         category: categoryDoc._id,
         tag: tagDoc._id,
@@ -228,6 +229,8 @@ export async function createArticle(data: {
         published: new Date(),
         updated: new Date()
     })
+
+    await rebuildChunksForArticle(article._id.toString())
 }
 
 /**
@@ -277,6 +280,8 @@ export async function updateArticle(
         { _id: id, deleted: { $ne: true } },
         updatePayload,
     );
+
+    await rebuildChunksForArticle(id)
 }
 
 export async function batchUpdateArticles(body: any) {
@@ -289,6 +294,8 @@ export async function batchUpdateArticles(body: any) {
     });
 
     await Promise.all(updatePromises);
+
+    await Promise.all(body.map((item: Record<string, any>) => rebuildChunksForArticle(item.id)))
 }
 
 /**
@@ -306,4 +313,6 @@ export async function deleteArticle(ids: Array<string>) {
             }
         }
     )
+
+    await Promise.all(ids.map(id => rebuildChunksForArticle(id)))
 }

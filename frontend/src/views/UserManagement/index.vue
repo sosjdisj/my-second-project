@@ -11,6 +11,7 @@
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView" />
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <ViewModal :title="title" :text="text" :open="open" @update:open="handleOpen" :name="name" />
 
@@ -43,6 +44,10 @@
             </template>
 
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('用户管理')" @close="closeExportModal" />
     </div>
 </template>
 
@@ -58,6 +63,8 @@
     import TableAvatarColumn from '@/components/ui/TableAvatarColumn.vue'
     import CommonAddModal from '@/components/business/CommonAddModal.vue'
     import TableSwitchCell from '@/components/ui/TableSwitchCell.vue'
+    import ExportModal from '@/components/ui/ExportModal.vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
     import { useUserManagement } from '@/views/UserManagement/useUserManagement'
     import { onMounted } from 'vue'
 
@@ -65,7 +72,9 @@
         name, title, text, open, columns, modalOpen, editData, formControls,
         handReset, handSearch, getUserList, refreshUser, handleView, handleUpdata,
         start, handleOpen, onSelectChange, onDelete, handleModalOpen, handleAdd,
-        handSwitch, openEditModalAndLoadData, paginationInfo
+        handSwitch, openEditModalAndLoadData, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
     } = useUserManagement()
 
     onMounted(async () => {

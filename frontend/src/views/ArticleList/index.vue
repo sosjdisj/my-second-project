@@ -11,6 +11,7 @@
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
                 :delete-loading="state.loading" @add="router.push('/publish')" @delete="start"
                 @edit="handleEditJump(state.selectedRowKeys[0])" @view="" />
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
         </ContentBox>
 
         <SelectableTable :loading="state.loading" :selectedRowKeys="state.selectedRowKeys"
@@ -48,12 +49,17 @@
                 </template>
             </template>
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('文章列表')" @close="closeExportModal" />
     </div>
 </template>
 
 <script lang="ts" setup>
     import { onMounted } from 'vue'
     import { EyeOutlined } from '@ant-design/icons-vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
     import Container from '@/components/layout/Container.vue'
     import ContentBox from '@/components/ui/ContentBox.vue'
     import ListAselect from '@/components/ui/ListAselect.vue'
@@ -61,7 +67,7 @@
     import SelectableTable from '@/components/ui/SelectableTable.vue'
     import TableOperations from '@/components/ui/TableOperations.vue'
     import TableActionButtons from '@/components/ui/TableActionButtons.vue'
-    import TableSwitchCell from '@/components/ui/TableSwitchCell.vue'
+    import ExportModal from '@/components/ui/ExportModal.vue'
     import { useArticleList } from './useArticleList'
 
     const {
@@ -69,7 +75,9 @@
         filters, options1, options2, options3, columns, ARTICLES_BATCH,
         start, onSelectChange, onDelete, handleChange,
         handSearch, handReset, refreshData, loadAndUpdateArticleData, handShowmodal,
-        handleEditJump, handlePageChange, paginationInfo
+        handleEditJump, handlePageChange, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
     } = useArticleList()
 
     onMounted(async () => {

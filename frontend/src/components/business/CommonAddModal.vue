@@ -1,7 +1,7 @@
 <template>
     <a-modal :open="open" @update:open="handleModalOpen" keyboard centered :footer="null" width="560px" :title="title">
         <div class="form-container">
-            <div v-for="item in formControls" :key="item.attr" class="form-item">
+            <div v-for="item in visibleFormControls" :key="item.attr" class="form-item">
                 <ListInput v-if="item.type === 'input'" v-model:filters="formData[item.attr]" :title="`${item.label}：`"
                     :placeholder="item.placeholder ?? ''" />
 
@@ -41,6 +41,8 @@
         options?: SelectProps['options']
         checkedChildren?: string
         unCheckedChildren?: string
+        optional?: boolean      // 该字段允许为空（不参与完整性校验）
+        onlyAdd?: boolean       // 仅新增时显示，编辑时隐藏
     }
 
     const props = defineProps<{
@@ -65,6 +67,15 @@
     })
     const isAddMode = computed(() => !props.editData)
 
+    // 仅新增时显示的字段在编辑模式下隐藏
+    const visibleFormControls = computed(() =>
+        props.formControls.filter(item => !(item.onlyAdd && !isAddMode.value))
+    )
+    // 标记为 optional 的字段不参与完整性校验
+    const optionalFields = computed(() =>
+        props.formControls.filter(item => item.optional).map(item => item.attr)
+    )
+
     watch(() => props.editData, (newValue) => {
         if (newValue) {
             formData.value = { ...props.editData }
@@ -88,7 +99,7 @@
 
     const addData = () => {
 
-        if (!isFormDataComplete(formData.value)) {
+        if (!isFormDataComplete(formData.value, optionalFields.value)) {
             ElMessage.warning('数据填写不完整')
             return;
         }
@@ -97,7 +108,7 @@
     }
 
     const updateData = () => {
-        if (!isFormDataComplete(formData.value)) {
+        if (!isFormDataComplete(formData.value, optionalFields.value)) {
             ElMessage.warning('数据填写不完整')
             return;
         }

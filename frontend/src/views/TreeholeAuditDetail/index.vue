@@ -10,7 +10,7 @@
                 </div>
 
                 <div>
-                    <a-tag :color="getStatusClass(detail?.reviewStatus)">{{
+                    <a-tag :color="getAuditStatusColor(detail?.reviewStatus)">{{
                         detail?.reviewStatus }}</a-tag>
                 </div>
 
@@ -35,7 +35,7 @@
     import { useTreeholeAuditDetail } from './useTreeholeAuditDetail'
 
     const { detail, StatusColor, APPROVED, REJECTED, handleAudit,
-        loadTreeHoleDetail, getStatusClass } = useTreeholeAuditDetail()
+        loadTreeHoleDetail, getAuditStatusColor } = useTreeholeAuditDetail()
 
     onMounted(async () => {
         await loadTreeHoleDetail()

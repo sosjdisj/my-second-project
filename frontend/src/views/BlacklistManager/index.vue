@@ -9,6 +9,7 @@
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start" @edit="openEditModalAndLoadData"
                 @view="handleView" />
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <ViewModal :title="title" :text="text" :open="open" @update:open="handleOpen" :name="name" />
 
@@ -28,6 +29,10 @@
             </template>
 
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('黑名单管理')" @close="closeExportModal" />
     </div>
 </template>
 
@@ -41,13 +46,17 @@
     import CommonAddModal from '@/components/business/CommonAddModal.vue'
     import TableActionButtons from '@/components/ui/TableActionButtons.vue'
     import { useBlacklistManager } from '@/views/BlacklistManager/useBlacklistManager'
+    import ExportModal from '@/components/ui/ExportModal.vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
     import { onMounted } from 'vue'
 
     const { filters, toggle, hasSelected, tableLoading, state,
         title, name, open, text, columns, blacklist, formControls, modalOpen, editData, onDelete,
         handleModalOpen, handleAdd, openEditModalAndLoadData, updateForm,
         start, handReset, handSearch, refreshBlacklist, handleView,
-        handleOpen, onSelectChange, getCommentList, paginationInfo } = useBlacklistManager()
+        handleOpen, onSelectChange, getCommentList, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport } = useBlacklistManager()
 
     onMounted(async () => {
         await getCommentList()

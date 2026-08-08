@@ -4,8 +4,8 @@
       <!-- 左侧介绍图区域 -->
       <div class="login-illustration">
         <div class="illustration-content">
-          <h2>高效便捷的后台管理系统</h2>
-          <p>专业的企业级管理解决方案，助力业务快速发展</p>
+          <h2>高效便捷的博客后台管理系统</h2>
+          <p>专业的博客内容管理方案，助力创作与运营</p>
         </div>
       </div>
 
@@ -45,7 +45,7 @@
   import { ref } from 'vue'
   import { post } from '@/services/apiUtils'
 import { ElMessage } from 'element-plus'
-import { useCounterStore } from '@/stores/counter'
+import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
 import { validateLogin } from '@/utils/validators'
 import { sha256 } from '@/utils/crypto'
@@ -59,7 +59,7 @@ import { sha256 } from '@/utils/crypto'
     username: '',
     password: ''
   })
-  const store = useCounterStore()
+  const userStore = useUserStore()
   // const submitForm = Toaxios.submitForm
   const router = useRouter()
   // 定义防抖定时器变量，放在外部使其成为共享变量
@@ -103,10 +103,8 @@ import { sha256 } from '@/utils/crypto'
     }, '/login')
     if (result.success) {
       const userInfo = result.data.data
-      store.adminToken = userInfo.token
-      store.username = userInfo.username
-      store.avatar = userInfo.avatar
-      ElMessage.success(userInfo.message)
+      userStore.setUserInfo(userInfo.token, userInfo.username, userInfo.avatar)
+      ElMessage.success(result.message)
       localStorage.setItem('adminToken', userInfo.token)
     }
     router.replace('/home')

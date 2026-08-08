@@ -34,6 +34,25 @@ export function validateParams<T extends 'query' | 'params' | 'body'>(
 }
 
 /**
+ * 安全解析 JSON 字符串。
+ * 用于 multer 上传场景下解析 req.body.data 这类字符串字段，
+ * 避免非法 JSON 触发未捕获异常并直接返回 500。
+ * @returns 解析成功返回对象；失败时直接通过 res 返回 400 并返回 null
+ */
+export function safeJsonParse<T = any>(raw: string, res: Response): T | null {
+    try {
+        return JSON.parse(raw) as T
+    } catch {
+        res.status(400).json({
+            code: 400,
+            message: '请求体 data 字段不是合法的 JSON',
+            data: null
+        })
+        return null
+    }
+}
+
+/**
  * 获取当前登录用户ID
  * @param req - 请求对象（需包含 auth.userId）
  * @param res - 响应对象

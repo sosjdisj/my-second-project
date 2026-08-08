@@ -1,7 +1,7 @@
 import Comments from '@/models/Comments'
 import Article from '@/models/Article'
 import { prisma } from '@/config/db'
-import { buildQuery } from '@/utils/queryBuilder';
+import { buildQuery, escapeRegex } from '@/utils/queryBuilder';
 
 /**
  * 获取评论列表（按文章）
@@ -82,7 +82,7 @@ export async function getFilteredComments(
     // 2. 预处理：将文章标题转换为文章 ID 列表（支持模糊匹配）
     let articleId: any = undefined;
     if (filter.title) {
-        const articles = await Article.find({ title: { $regex: filter.title, $options: 'i' } });
+        const articles = await Article.find({ title: { $regex: escapeRegex(filter.title), $options: 'i' } });
         // 如果搜不到文章，直接构造一个不存在的 ID，确保后续查询结果为空
         articleId = articles.length > 0 ? { $in: articles.map(a => a._id.toString()) } : -1;
     }

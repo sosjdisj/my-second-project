@@ -91,8 +91,7 @@ const MenuSchema: Schema = new Schema({
     menuName: {
         type: String,
         required: [true, '菜单名称不能为空'],
-        trim: true,
-        index: true
+        trim: true
     },
     routePath: {
         type: String,

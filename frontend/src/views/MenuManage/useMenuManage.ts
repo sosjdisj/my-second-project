@@ -1,9 +1,10 @@
 import { ref, computed } from "vue"
 import { useListManagement } from '@/composables/useListManagement'
 import { useDataFetching } from '@/composables/useDataFetching'
+import { get } from '@/services/apiUtils'
 import type { MenuList } from '@/types/api'
 import { CACHE_KEYS, menuStatusMap, menuStatusValueToKey } from '@/constants/cacheKeys'
-import { useCounterStore } from '@/stores/counter'
+import { useUIStore } from '@/stores/ui'
 import { useView } from "@/composables/useView"
 import type { SelectProps } from "ant-design-vue"
 import { useModal } from '@/composables/useModal'
@@ -16,8 +17,8 @@ export function useMenuManage() {
     const LIST_KEY = 'list'
     const DATA_KEY = 'detail'
 
-    const store = useCounterStore()
-    const toggle = computed(() => store.toggle)
+    const uiStore = useUIStore()
+    const toggle = computed(() => uiStore.toggle)
 
     const { data: menuList, page, fetchData, searchData, refreshData: refreshDataFromFetching, paginationInfo
     } = useDataFetching<MenuList>(CACHE_KEYS.MENU_MANAGE_LIST, MENU_PATH)
@@ -65,14 +66,30 @@ export function useMenuManage() {
         { value: '否', label: '否' },
     ])
 
-    const formControls = [
+    // 父级菜单下拉选项：首项为"无（作为一级菜单）"，其余为全部一级菜单
+    const parentMenuOptions = ref<SelectProps['options']>([
+        { value: '', label: '无（作为一级菜单）' }
+    ])
+
+    const loadParentMenuOptions = async () => {
+        // 取满一页（后端 PageQuerySchema 的 size 上限为 15），菜单数量少可覆盖全部一级菜单
+        const result = await get(MENU_PATH, { page: 1, size: 15 })
+        const list = result?.data?.data?.list ?? []
+        parentMenuOptions.value = [
+            { value: '', label: '无（作为一级菜单）' },
+            ...list.map((m: any) => ({ value: m._id, label: m.menuName }))
+        ]
+    }
+
+    const formControls = computed(() => [
+        { label: '父级菜单', placeholder: '不选则创建一级菜单', attr: 'parentId', type: 'select' as const, options: parentMenuOptions.value, optional: true, onlyAdd: true },
         { label: '菜单名', placeholder: '输入菜单名', attr: 'menuName', type: 'input' as const },
         { label: '菜单描述', placeholder: '输入菜单描述', attr: 'menuDesc', type: 'input' as const },
         { label: '路由路径', placeholder: '输入路由路径', attr: 'routePath', type: 'input' as const },
         { label: '组件路径', placeholder: '输入组件路径', attr: 'componentPath', type: 'input' as const },
         { label: '菜单状态', placeholder: '选择菜单状态', attr: 'menuStatus', options: options1.value, type: 'select' as const },
         { label: '是否隐藏', placeholder: '选择是否隐藏', attr: 'hidden', type: 'switch' as const, checkedChildren: '是', unCheckedChildren: '否' }
-    ]
+    ])
 
     const filters = ref<Record<string, any>>({
         menuName: null,
@@ -91,6 +108,7 @@ export function useMenuManage() {
                 Number(page.value)
             )
         }
+        await loadParentMenuOptions()
     }
 
     const {
@@ -115,6 +133,7 @@ export function useMenuManage() {
         const createStatus = await add(formData, MENU_PATH)
         if (createStatus) {
             await refreshData()
+            await loadParentMenuOptions()
             handleModalOpen(false)
         }
     }
@@ -132,8 +151,9 @@ export function useMenuManage() {
         await handSearchBase(filteredFilters, searchData, MENU_FILTER_PATH, LIST_KEY)
     }
 
-    const refreshMenu = () => {
-        refreshData()
+    const refreshMenu = async () => {
+        await refreshData()
+        await loadParentMenuOptions()
     }
 
     const openEditModalAndLoadData = async (id?: string) => {
@@ -199,6 +219,6 @@ export function useMenuManage() {
         handleAdd,
         updateForm,
         openEditModalAndLoadData,
-        paginationInfo,
+        paginationInfo
     }
 }

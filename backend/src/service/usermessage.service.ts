@@ -106,7 +106,6 @@ export async function getFilteredUserMessages(
                 avatar: user?.cover || ''
             };
         });
-    console.log(formattedList)
     return {
         list: formattedList,
         total

@@ -9,7 +9,6 @@ import { useRoute } from "vue-router";
 export function useUserForm() {
     const route = useRoute()
     // ==================== Ref 引用 ====================
-    const fileInput = ref<HTMLInputElement | null>(null);
 
     // ==================== 状态定义 ====================
     const submitting = ref(false);
@@ -19,6 +18,15 @@ export function useUserForm() {
     // ==================== 头像文件 ====================
     const avatarFile = ref<File | null>(null);
     const avatarPreview = ref<string>('');
+    const avatarFileName = ref<string>('');
+
+    const onAvatarSelect = (file: File) => {
+        avatarFile.value = file;
+    };
+
+    const onAvatarRemove = () => {
+        avatarFile.value = null;
+    };
 
     // ==================== 错误信息 ====================
     const errors = reactive({
@@ -121,43 +129,6 @@ export function useUserForm() {
         return !Object.values(errors).some(error => error !== '');
     };
 
-    // ==================== 头像上传方法 ====================
-
-    /**
-     * 触发文件选择
-     */
-    const handUploadAvatar = () => {
-        if (fileInput.value) {
-            fileInput.value.click();
-        }
-    };
-
-    /**
-     * 选择头像文件
-     */
-    const handleAvatarSelect = (event: Event) => {
-        const target = event.target as HTMLInputElement;
-        const file = target.files?.[0];
-
-        if (file && file.type.startsWith('image/')) {
-            avatarFile.value = file;
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = (e) => {
-                avatarPreview.value = e.target?.result as string;
-            };
-            target.value = '';
-        }
-    };
-
-    /**
-     * 验证图片格式和大小
-     */
-    const validateImage = (file: File): boolean => {
-        // TODO: 实现图片格式和大小验证
-        return true;
-    };
-
     // ==================== 表单操作方法 ====================
 
     /**
@@ -203,6 +174,7 @@ export function useUserForm() {
         // 清空头像
         avatarFile.value = null;
         avatarPreview.value = '';
+        avatarFileName.value = '';
 
         // 清空错误
         Object.keys(errors).forEach(key => {
@@ -213,7 +185,8 @@ export function useUserForm() {
     return {
         // State
         submitting,
-        avatarPreview,
+        avatarPreview, avatarFileName,
+        onAvatarSelect, onAvatarRemove,
         // Errors
         errors,
         // Form
@@ -225,10 +198,6 @@ export function useUserForm() {
         validateField,
         clearError,
         validateForm,
-        // Avatar methods
-        handUploadAvatar,
-        handleAvatarSelect,
-        validateImage,
         // Form actions
         onSubmit,
         onReset,

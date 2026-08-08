@@ -1,35 +1,47 @@
 import { Request, Response } from 'express';
 import * as loginService from '@/service/login.service'
-import { generateAccessToken, generateToken } from '@/utils/jwt';
-import { verifyToken } from '@/utils/jwt'
+import { blacklistRefreshToken, isRefreshTokenBlacklisted } from '@/service/tokenBlacklist.service'
+import { generateAccessToken, generateToken, verifyRefreshToken } from '@/utils/jwt';
+import logger from '@/utils/logger'
+import dotenv from 'dotenv'
+
+dotenv.config()
+
+/**
+ * refreshToken Cookie 是否仅通过 HTTPS 传输。
+ * - 生产环境必须为 true
+ * - 开发环境如需在 HTTP 下调试 cookie，可显式设 ALLOW_INSECURE_COOKIE=true
+ */
+const COOKIE_SECURE = process.env.NODE_ENV === 'production' && process.env.ALLOW_INSECURE_COOKIE !== 'true'
+
+/** refreshToken Cookie 公共配置 */
+const refreshTokenCookieOptions = {
+    httpOnly: true,                  // 禁止前端 JS 访问，防 XSS 偷取
+    secure: COOKIE_SECURE,           // 生产环境仅 HTTPS 传输
+    sameSite: 'strict' as const,    // 防 CSRF
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 天，与 refreshToken 有效期一致
+    path: '/'
+}
 
 /**
  * 用户登录
  * @param req - 请求对象，包含用户名和密码
  * @param res - 响应对象
- * @returns 登录成功返回 accessToken，失败返回错误信息
+ * @returns 登录成功返回 accessToken，失败统一返回"用户名或密码错误"避免用户名枚举
  */
 export async function login(req: Request, res: Response) {
     const { username, password } = req.body
 
-    // 检验是否有这个人
     const user = await loginService.verifyLogin(username, password)
 
-    if (user === null) {
-        return res.status(404).json({
-            code: 403,
-            message: '用户不存在'
+    // 不区分"用户不存在"与"密码错误"，避免用户名枚举
+    if (!user) {
+        return res.status(401).json({
+            code: 401,
+            message: '用户名或密码错误'
         })
     }
 
-    if (user === false) {
-        return res.status(404).json({
-            code: 403,
-            message: '密码错误'
-        })
-    }
-
-    // 生成token
     const { accessToken, refreshToken } = generateToken(
         {
             userId: user.user_id,
@@ -38,14 +50,7 @@ export async function login(req: Request, res: Response) {
         }
     )
 
-    // 关键：设置 refreshToken 到 HttpOnly Cookie
-    res.cookie('refreshToken', refreshToken, {
-        httpOnly: true, // 核心！禁止前端 JS 访问
-        secure: process.env.NODE_ENV === 'production', // 生产环境仅 HTTPS 传输
-        sameSite: 'strict', // 防止 CSRF 攻击
-        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 天有效期（和 refreshToken 一致）
-        path: '/' // 全站可用
-    })
+    res.cookie('refreshToken', refreshToken, refreshTokenCookieOptions)
 
     return res.status(200).json({
         code: 200,
@@ -60,37 +65,35 @@ export async function login(req: Request, res: Response) {
 
 /**
  * 访问令牌续签 (无感刷新)
- * 逻辑：校验 Cookie 中的长 Token，通过后提取 Payload 重新签发短 Token。
- * @param req - Request 对象，需配合 cookie-parser 获取 req.cookies
- * @param res - Response 对象
+ * 校验 Cookie 中的 refreshToken（专用 secret + tokenType + 黑名单），
+ * 通过后提取 Payload 重新签发 accessToken。
  */
 export async function refreshToken(req: Request, res: Response) {
-    // 1. 从 HttpOnly Cookie 中获取长 Token
-    const refreshToken = req.cookies.refreshToken;
+    const refreshTokenFromCookie = req.cookies.refreshToken;
 
-    if (!refreshToken) {
+    if (!refreshTokenFromCookie) {
         return res.status(401).json({ code: 401, message: '会话已过期，请重新登录' });
     }
 
-    // 2. 校验长 Token 的合法性
-    // verifyToken 内部会执行 jwt.verify，如果过期或被篡改会返回 null
-    const decoded = verifyToken(refreshToken);
-
-    if (!decoded) {
-        return res.status(403).json({ code: 403, message: '刷新令牌无效或已过期' });
+    // 黑名单校验：登出后的 refreshToken 立即失效
+    const isBlacklisted = await isRefreshTokenBlacklisted(refreshTokenFromCookie)
+    if (isBlacklisted) {
+        return res.status(403).json({ code: 403, message: '登录状态已失效，请重新登录' });
     }
 
-    /**
-     * 3. 关键点：从解析出来的 Payload 中提取用户信息
-     * 此时 decoded 包含了登录时存入的 { userId, username }
-     */
+    // 使用专用校验函数（REFRESH_JWT_SECRET + tokenType=refresh）
+    const decoded = verifyRefreshToken(refreshTokenFromCookie);
+
+    if (!decoded) {
+        return res.status(403).json({ code: 403, message: '登录已过期，请重新登录' });
+    }
+
     const newAccessToken = generateAccessToken({
         userId: decoded.userId,
         username: decoded.username,
         avatar: decoded.avatar
     });
 
-    // 4. 返回新的短 Token 给前端
     return res.status(200).json({
         code: 200,
         message: '续签成功',
@@ -100,5 +103,31 @@ export async function refreshToken(req: Request, res: Response) {
             avatar: decoded.avatar
         }
     });
+}
 
+/**
+ * 退出登录
+ * 清除 refreshToken Cookie 并将 token 加入黑名单，
+ * 后续调用 /refresh-token 时会校验失败，实现"立即下线"。
+ */
+export async function logout(req: Request, res: Response) {
+    const refreshTokenFromCookie = req.cookies.refreshToken;
+
+    // 无论是否有 token 都清 Cookie，保证客户端状态一致
+    res.clearCookie('refreshToken', { path: '/' })
+
+    if (refreshTokenFromCookie) {
+        try {
+            await blacklistRefreshToken(refreshTokenFromCookie)
+        } catch (err) {
+            // Redis 异常不应阻塞登出流程，仅打印日志
+            logger.error('[logout] 加入黑名单失败:', (err as Error).message)
+        }
+    }
+
+    return res.status(200).json({
+        code: 200,
+        message: '退出成功',
+        data: null
+    })
 }

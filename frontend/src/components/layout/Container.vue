@@ -1,8 +1,8 @@
 <template>
     <div class="user-filter">
         <slot></slot>
-        <a-button type="primary" @click="SearchEvent" v-if="isShow">搜索</a-button>
-        <a-button @click="ResetEvent" v-if="isShow">
+        <a-button type="primary" @click="SearchEvent" v-if="showSearch">搜索</a-button>
+        <a-button @click="ResetEvent" v-if="showReset">
             <UndoOutlined />
             重置
         </a-button>
@@ -11,15 +11,27 @@
 
 <script lang="ts" setup>
     import { useRoute } from 'vue-router';
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, computed } from 'vue';
     import { UndoOutlined } from '@ant-design/icons-vue';
 
     const notpath = [
         '/publish'
     ]
+
+    const props = withDefaults(defineProps<{
+        hideSearch?: boolean
+        hideReset?: boolean
+    }>(), {
+        hideSearch: false,
+        hideReset: false
+    })
+
     const isShow = ref<boolean>(false)
     const emit = defineEmits(['reset', 'search']);
     const route = useRoute()
+
+    const showSearch = computed(() => isShow.value && !props.hideSearch)
+    const showReset = computed(() => isShow.value && !props.hideReset)
 
     const ResetEvent = () => {
         emit('reset')

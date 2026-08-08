@@ -2,13 +2,14 @@
     <div>
         <Container @reset="handReset(filters)" @search="handSearch" v-show="toggle">
             <ListInput title="用户昵称：" v-model:filters="filters.username" placeholder="输入用户昵称" />
-            <ListInput title="树洞内容：" v-model:filters="filters.treeHolePost" placeholder="输入树洞内容" />
-            <ListAselect title="审核状态：" v-model:filters="filters.auditstatus" :options="options" placeholder="选择审核状态" />
+            <ListInput title="树洞内容：" v-model:filters="filters.content" placeholder="输入树洞内容" />
+            <ListAselect title="审核状态：" v-model:filters="filters.reviewStatus" :options="options" placeholder="选择审核状态" />
         </Container>
 
         <ContentBox @refresh="refreshTreeHole">
             <TableOperations :can-delete="hasSelected" :can-view="!tableLoading" :delete-loading="state.loading"
                 :showAdd="false" :showEdit="false" @delete="start" @edit="" @view="" />
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <CommonAddModal @update:open="handleModalOpen" :formControls="formControls" :open="modalOpen"
                 :editData="editData" />
@@ -28,11 +29,15 @@
                 </template>
 
                 <template v-if="column.dataIndex === 'reviewStatus'">
-                    <a-tag :color="getStatusClass(record.reviewStatus)">{{
+                    <a-tag :color="getAuditStatusColor(record.reviewStatus)">{{
                         record.reviewStatus }}</a-tag>
                 </template>
             </template>
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('树洞管理')" @close="closeExportModal" />
     </div>
 </template>
 
@@ -47,13 +52,17 @@
     import TableActionButtons from '@/components/ui/TableActionButtons.vue'
     import CommonAddModal from '@/components/business/CommonAddModal.vue'
     import TableAvatarColumn from '@/components/ui/TableAvatarColumn.vue'
+    import ExportModal from '@/components/ui/ExportModal.vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
     import { useTreeHoleManager } from './useTreeHoleManager'
 
     const {
         treeHoleData, state, hasSelected, toggle, filters, options, columns,
         formControls, modalOpen, editData, tableLoading,
         start, onSelectChange, onDelete, handReset, handSearch, refreshTreeHole,
-        loadAndUpdateTreeHoleData, handleModalOpen, getStatusClass, paginationInfo
+        loadAndUpdateTreeHoleData, handleModalOpen, getAuditStatusColor, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
     } = useTreeHoleManager()
 
     onMounted(async () => {

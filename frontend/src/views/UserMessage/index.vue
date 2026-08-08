@@ -7,6 +7,7 @@
         <ContentBox @refresh="refreshUserMessage">
             <TableOperations :can-delete="hasSelected" :can-view="!tableLoading" :delete-loading="state.loading"
                 :showAdd="false" :showEdit="false" @delete="start" @edit="" @view="handleView()" />
+            <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <ViewModal :title="title" :text="text" :name="name" :open="open" @update:open="handleOpen" />
         </ContentBox>
@@ -23,6 +24,10 @@
 
             </template>
         </SelectableTable>
+
+        <ExportModal :visible="modalVisible" :loading="exportLoading" :range="exportRange"
+            :checked="checkedFields" :columns="exportableColumns" @update:range="exportRange = $event"
+            @update:checked="checkedFields = $event" @export="doExport('用户留言')" @close="closeExportModal" />
     </div>
 </template>
 
@@ -35,16 +40,21 @@
     import TableOperations from '@/components/ui/TableOperations.vue'
     import TableActionButtons from '@/components/ui/TableActionButtons.vue'
     import ViewModal from '@/components/ui/ViewModal.vue'
+    import ExportModal from '@/components/ui/ExportModal.vue'
+    import ExportButton from '@/components/ui/ExportButton.vue'
     import { useUserMessage } from './useUserMessage'
 
     const { userCommentsData, toggle, text, columns, filters, tableLoading,
         open, title, name, state, hasSelected, start, refreshUserMessage,
         handleView, handReset, handSearch, handleOpen,
-        loadAndUpdateUserCommentsData, onDelete, onSelectChange, paginationInfo } = useUserMessage()
+        loadAndUpdateUserCommentsData, onDelete, onSelectChange, paginationInfo,
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport } = useUserMessage()
 
     onMounted(async () => {
         await loadAndUpdateUserCommentsData()
     })
 </script>
 
-<style lang="less" scoped></style>
+<style lang="less" scoped>
+</style>

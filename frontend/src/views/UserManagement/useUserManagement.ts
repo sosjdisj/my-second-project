@@ -1,8 +1,10 @@
 import { useDataFetching } from '@/composables/useDataFetching'
 import { useListManagement } from '@/composables/useListManagement'
+import { useExport, type ExportColumn } from '@/composables/useExport'
+import { get } from '@/services/apiUtils'
 import { ref, computed } from 'vue'
 import { CACHE_KEYS, userStatusMap, userStatusValueToKey, userStatusTextMap } from '@/constants/cacheKeys'
-import { useCounterStore } from '@/stores/counter'
+import { useUIStore } from '@/stores/ui'
 import type { UserList } from '@/types/api'
 import type { SelectProps } from 'ant-design-vue'
 import { useView } from "@/composables/useView"
@@ -16,8 +18,8 @@ export function useUserManagement() {
     const LIST_KEY = 'list'
     const DATA_KEY = 'detail'
 
-    const store = useCounterStore()
-    const toggle = computed(() => store.toggle)
+    const uiStore = useUIStore()
+    const toggle = computed(() => uiStore.toggle)
 
     const { data: userDataList, page, fetchData, searchData, refreshData: refreshDataFromFetching, paginationInfo } = useDataFetching<UserList>(CACHE_KEYS.USER_MANAGEMENT, USERMANAGEMENT_PATH)
 
@@ -52,6 +54,32 @@ export function useUserManagement() {
         { title: '创建时间', dataIndex: 'publish_time', align: 'center' },
         { title: '操作', dataIndex: 'operation', align: 'center' },
     ]
+
+    // 导出列配置（用户头像和操作列不适合导出）
+    const exportColumns: ExportColumn[] = [
+        { title: '编号', dataIndex: 'id' },
+        { title: '用户名', dataIndex: 'username' },
+        { title: '角色名', dataIndex: 'roleName' },
+        { title: '个性签名', dataIndex: 'signature' },
+        { title: '是否拉黑', dataIndex: 'account_status' },
+        { title: '创建时间', dataIndex: 'publish_time' },
+    ]
+
+    // 获取全部数据（用于"导出全部"）
+    const fetchAllData = async () => {
+        const result = await get(USERMANAGEMENT_PATH, { page: 1, size: 9999 })
+        if (result.success && result.data?.data?.list) {
+            return formatListData(
+                mapField(result.data.data.list, 'account_status', userStatusMap), 1
+            )
+        }
+        return []
+    }
+
+    const {
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
+    } = useExport(exportColumns, () => userDataList.value, fetchAllData)
 
     const options = ref<SelectProps['options']>([
         { value: 'ACTIVE', label: '正常' },
@@ -195,5 +223,14 @@ export function useUserManagement() {
         handleAdd,
         handleUpdata,
         paginationInfo,
+        // 导出相关
+        exportLoading,
+        modalVisible,
+        exportRange,
+        checkedFields,
+        exportableColumns,
+        openExportModal,
+        closeExportModal,
+        doExport
     }
 }

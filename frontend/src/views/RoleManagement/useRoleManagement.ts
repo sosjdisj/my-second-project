@@ -1,9 +1,11 @@
 import { ref, computed } from "vue"
 import { useListManagement } from '@/composables/useListManagement'
 import { useDataFetching } from '@/composables/useDataFetching'
+import { useExport, type ExportColumn } from '@/composables/useExport'
+import { get } from '@/services/apiUtils'
 import type { RoleList } from '@/types/api'
 import { CACHE_KEYS, menuStatusMap, menuStatusValueToKey } from '@/constants/cacheKeys'
-import { useCounterStore } from '@/stores/counter'
+import { useUIStore } from '@/stores/ui'
 import { useView } from "@/composables/useView"
 import type { SelectProps } from "ant-design-vue"
 import { useModal } from '@/composables/useModal'
@@ -16,8 +18,8 @@ export function useRoleManagement() {
     const DATA_KEY = 'detail'
     const LIST_KEY = 'list'
 
-    const store = useCounterStore()
-    const toggle = computed(() => store.toggle)
+    const uiStore = useUIStore()
+    const toggle = computed(() => uiStore.toggle)
 
     const { data: roleList, page, fetchData, searchData, refreshData: refreshDataFromFetching, paginationInfo
     } = useDataFetching<RoleList>(CACHE_KEYS.ROLE_LIST, ROLE_PATH)
@@ -53,6 +55,33 @@ export function useRoleManagement() {
         { title: '修改时间', dataIndex: 'updateTime', align: 'center' },
         { title: '操作', dataIndex: 'operation', align: 'center' },
     ]
+
+    // 导出列配置（操作列不适合导出）
+    const exportColumns: ExportColumn[] = [
+        { title: '编号', dataIndex: 'id' },
+        { title: '角色名', dataIndex: 'roleName' },
+        { title: '角色编码', dataIndex: 'roleCode' },
+        { title: '角色描述', dataIndex: 'roleDesc' },
+        { title: '角色状态', dataIndex: 'roleStatus' },
+        { title: '创建时间', dataIndex: 'createTime' },
+        { title: '修改时间', dataIndex: 'updateTime' },
+    ]
+
+    // 获取全部数据（用于"导出全部"）
+    const fetchAllData = async () => {
+        const result = await get(ROLE_PATH, { page: 1, size: 9999 })
+        if (result.success && result.data?.data?.list) {
+            return formatListData(
+                mapField(result.data.data.list, 'roleStatus', menuStatusMap), 1
+            )
+        }
+        return []
+    }
+
+    const {
+        exportLoading, modalVisible, exportRange, checkedFields,
+        exportableColumns, openExportModal, closeExportModal, doExport
+    } = useExport(exportColumns, () => roleList.value, fetchAllData)
 
     const options = ref<SelectProps['options']>([
         { value: '启用', label: '启用' },
@@ -188,5 +217,14 @@ export function useRoleManagement() {
         updateForm,
         openEditModalAndLoadData,
         paginationInfo,
+        // 导出相关
+        exportLoading,
+        modalVisible,
+        exportRange,
+        checkedFields,
+        exportableColumns,
+        openExportModal,
+        closeExportModal,
+        doExport
     }
 }
