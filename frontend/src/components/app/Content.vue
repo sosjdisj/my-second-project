@@ -80,6 +80,7 @@
         UserAddOutlined,
         CustomerServiceOutlined
     } from '@ant-design/icons-vue';
+    import { Modal } from 'ant-design-vue'
     import { useUserStore } from '@/stores/user'
     import { post } from '@/services/apiUtils'
 
@@ -249,17 +250,25 @@
             router.push(key)
         }
     }
-    const handLogout = async () => {
-        try {
-            // 通知后端把 refreshToken 加入黑名单（Cookie 会被自动带上）
-            await post({}, '/login/logout')
-        } catch {
-            // 后端不可达也不阻塞前端登出
-        } finally {
-            localStorage.removeItem('adminToken')
-            userStore.clearUserInfo()
-            router.replace('/login')
-        }
+    const handLogout = () => {
+        Modal.confirm({
+            title: '确认退出登录',
+            content: '确定要退出当前账号吗？',
+            okText: '确认',
+            cancelText: '取消',
+            onOk: async () => {
+                try {
+                    // 通知后端把 refreshToken 加入黑名单（Cookie 会被自动带上）
+                    await post({}, '/login/logout')
+                } catch {
+                    // 后端不可达也不阻塞前端登出
+                } finally {
+                    localStorage.removeItem('adminToken')
+                    userStore.clearUserInfo()
+                    router.replace('/login')
+                }
+            },
+        })
     }
     const handBack = (key: string, index: number) => {
         if (key) {
