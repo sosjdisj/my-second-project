@@ -1,7 +1,3 @@
-import dotenv from 'dotenv'
-
-dotenv.config()
-
 /**
  * 日志级别枚举（数值越大表示越详细）
  * - error：仅错误

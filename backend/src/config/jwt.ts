@@ -1,7 +1,4 @@
-import dotenv from 'dotenv'
 import logger from '@/utils/logger'
-
-dotenv.config()
 
 /**
  * Token 类型枚举，写入 JWT payload 的 tokenType 字段，

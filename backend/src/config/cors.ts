@@ -1,7 +1,3 @@
-import dotenv from 'dotenv'
-
-dotenv.config()
-
 /**
  * CORS 允许的源。
  * 通过环境变量 CORS_ORIGIN 配置，多个用逗号分隔。

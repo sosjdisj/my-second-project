@@ -1,7 +1,4 @@
-import dotenv from 'dotenv'
 import path from 'path'
-
-dotenv.config()
 
 /**
  * 上传文件保存目录（绝对路径）。

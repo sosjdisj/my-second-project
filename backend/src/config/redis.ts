@@ -1,8 +1,5 @@
 import Redis from 'ioredis'
-import dotenv from 'dotenv'
 import logger from '@/utils/logger'
-
-dotenv.config()
 
 /**
  * Redis 客户端单例。
