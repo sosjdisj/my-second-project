@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import {
     ACCESS_JWT_SECRET,
     REFRESH_JWT_SECRET,
@@ -11,19 +12,23 @@ import logger from '@/utils/logger'
 /**
  * JWT Payload 类型
  * - tokenType：标记 token 用途，verify 时校验，避免 access / refresh 相互冒用
+ * - jti：仅 refresh token 携带，作为 Redis 黑名单的唯一键（短且固定长度）
+ *   access token 不需要拉黑，故不带 jti
+ *   [key: string]: any 兼容 iat / exp 等 jwt 标准字段
  */
 export interface JwtPayload {
     userId: number
     username: string
     avatar: string | null
     tokenType: TokenType
+    jti?: string
     [key: string]: any
 }
 
 /**
  * 生成 JWT Token（包含 accessToken 和 refreshToken）
  * - accessToken 用 ACCESS_JWT_SECRET 签发，有效期短
- * - refreshToken 用 REFRESH_JWT_SECRET 签发，有效期长
+ * - refreshToken 用 REFRESH_JWT_SECRET 签发，有效期长，并注入 jti 作为唯一标识
  * 两者 secret 隔离，且 payload 中带 tokenType 区分用途。
  */
 export function generateToken(payload: Omit<JwtPayload, 'tokenType'>) {
@@ -33,7 +38,7 @@ export function generateToken(payload: Omit<JwtPayload, 'tokenType'>) {
         { expiresIn: ACCESS_TOKEN_EXPIRES_IN }
     );
     const refreshToken = jwt.sign(
-        { ...payload, tokenType: 'refresh' } as JwtPayload,
+        { ...payload, tokenType: 'refresh', jti: crypto.randomUUID() } as JwtPayload,
         REFRESH_JWT_SECRET,
         { expiresIn: REFRESH_TOKEN_EXPIRES_IN }
     )
@@ -51,6 +56,19 @@ export function generateAccessToken(payload: Omit<JwtPayload, 'tokenType'>) {
         ACCESS_JWT_SECRET,
         { expiresIn: ACCESS_TOKEN_EXPIRES_IN }
     );
+}
+
+/**
+ * 仅生成刷新令牌 (Refresh Token)
+ * 用于 Refresh Token 旋转：每次续签都签发一个新的 refresh token，
+ * 并将旧的拉黑，实现“一次性使用”语义。
+ */
+export function generateRefreshToken(payload: Omit<JwtPayload, 'tokenType'>) {
+    return jwt.sign(
+        { ...payload, tokenType: 'refresh', jti: crypto.randomUUID() } as JwtPayload,
+        REFRESH_JWT_SECRET,
+        { expiresIn: REFRESH_TOKEN_EXPIRES_IN }
+    )
 }
 
 /**
