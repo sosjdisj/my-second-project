@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2020",
     "module": "CommonJS",
-    "moduleResolution": "bundler",
+    "moduleResolution": "node",
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
@@ -16,7 +16,7 @@
         "src/*"
       ]
     },
-    "ignoreDeprecations": "6.0" // 静默弃用警告
+    "ignoreDeprecations": "5.0" // 静默弃用警告（合法值仅有 "5.0"）
   },
   "include": [
     "src/**/*"
