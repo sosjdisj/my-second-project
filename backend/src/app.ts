@@ -1,6 +1,7 @@
+// 入口处一次性加载 .env，后续模块直接读 process.env，避免重复加载
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors'
-import dotenv from 'dotenv';
 import helmet from 'helmet'
 import { initRoutes } from '@/routes/index'
 import { connectDB } from '@/config/db'
@@ -11,9 +12,6 @@ import { corsOptions } from '@/config/cors'
 import { UPLOAD_DIR, LYRICS_DIR } from '@/config/upload'
 import { ACCESS_JWT_SECRET } from '@/config/jwt'
 import logger from '@/utils/logger'
-
-// 加载环境变量
-dotenv.config();
 
 // 2. 创建 Express 应用实例
 const app = express();
@@ -44,14 +42,14 @@ app.use(expressjwt({
     ]
 }));
 
-// 连接数据库
-connectDB()
-// 初始化所有路由
-initRoutes(app)
+// 启动服务：先连库再挂路由再 listen，避免库没连上就接请求
+const startServer = async () => {
+    await connectDB()
+    initRoutes(app)
+    app.use(errorHandler)
+    app.listen(port, () => {
+        logger.info(`Express 服务已启动：http://localhost:${port}`)
+    })
+}
 
-
-app.use(errorHandler);
-
-app.listen(port, () => {
-    logger.info(`Express 服务已启动：http://localhost:${port}`);
-});
+startServer()
