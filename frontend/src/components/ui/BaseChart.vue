@@ -1,6 +1,6 @@
 <template>
-    <a-card class="chart-card full-width-card" :title="title" :bordered="false">
-        <div class="chart-container" ref="chartRef"></div>
+    <a-card class="chart-card" :class="{ 'full-width-card': fullWidth }" :title="title" :bordered="false">
+        <div class="chart-container" ref="chartRef" :style="{ height }"></div>
     </a-card>
 </template>
 
@@ -9,54 +9,49 @@
     import { ref, onMounted, onUnmounted, watch } from 'vue';
 
     interface Props {
-        title: string;
-        data: number[];
-        categories: string[];
-        color?: string;
+        option: echarts.EChartsOption;
+        title?: string;
+        height?: string;
+        fullWidth?: boolean;
+        loading?: boolean;
     }
 
     const props = withDefaults(defineProps<Props>(), {
-        color: '#ee6666'
+        title: undefined,
+        height: '260px',
+        fullWidth: false,
+        loading: false
     });
 
     const chartRef = ref<HTMLDivElement | null>(null);
     let chartInstance: echarts.ECharts | null = null;
+    let resizeObserver: ResizeObserver | null = null;
 
-    // 初始化图表
     onMounted(() => {
-        if (chartRef.value) {
-            chartInstance = echarts.init(chartRef.value);
-            updateChart();
-        }
+        if (!chartRef.value) return;
+        chartInstance = echarts.init(chartRef.value);
+        resizeObserver = new ResizeObserver(() => chartInstance?.resize());
+        resizeObserver.observe(chartRef.value);
+        updateChart();
     });
 
-    // 监听数据变化，更新图表
-    watch(() => [props.data, props.categories], () => {
-        updateChart();
-    }, { deep: true });
+    watch(() => [props.option, props.loading], () => updateChart(), { deep: true });
 
-    // 更新图表配置
     const updateChart = () => {
         if (!chartInstance) return;
-        chartInstance.setOption({
-            tooltip: { trigger: 'axis' },
-            grid: { left: '3%', right: '5%', bottom: '3%', containLabel: true },
-            xAxis: { type: 'value' },
-            yAxis: {
-                type: 'category',
-                data: [...props.categories].reverse()
-            },
-            series: [{
-                data: [...props.data].reverse(),
-                type: 'bar',
-                label: { show: true, position: 'right' },
-                itemStyle: { color: props.color }
-            }]
-        });
+        if (props.loading) {
+            chartInstance.showLoading();
+        } else {
+            chartInstance.hideLoading();
+            chartInstance.setOption(props.option, true);
+        }
     };
 
     onUnmounted(() => {
+        resizeObserver?.disconnect();
+        resizeObserver = null;
         chartInstance?.dispose();
+        chartInstance = null;
     });
 </script>
 
@@ -95,6 +90,5 @@
 
     .chart-container {
         width: 100%;
-        height: 350px;
     }
 </style>

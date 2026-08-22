@@ -8,51 +8,40 @@
 
         <!-- 趋势图行 -->
         <div class="charts-row extra-row">
-            <BarChart title="每月文章发布量" :xData="articlePublishData.xData" :yData="articlePublishData.yData"
-                :color="articlePublishData.color" />
-            <LineChart title="每日新增用户趋势" :xData="newUserTrendData.xData" :yData="newUserTrendData.yData"
-                :color="newUserTrendData.color" />
+            <BaseChart title="每月文章发布量" :option="articleBarOption" :loading="loading" />
+            <BaseChart title="每日新增用户趋势" :option="newUserLineOption" :loading="loading" />
         </div>
 
         <!-- 饼图分布行 -->
         <div class="charts-row">
-            <PieChart v-for="(item, index) in pieChartData" :key="item.title" :title="item.title" :data="item.data"
-                :colors="chartColors[index]" />
+            <BaseChart v-for="(item, index) in pieChartOptions" :key="index" :title="item.title"
+                :option="item.option" :loading="loading" />
         </div>
 
         <!-- 阅读排行 -->
         <div class="charts-row">
-            <RankChart :title="readRankData.title" :categories="readRankData.categories" :data="readRankData.data"
-                :color="readRankData.color" />
+            <BaseChart :title="readRankData.title" :option="readRankOption" :loading="loading" full-width />
         </div>
 
         <!-- 底部图表行 -->
         <div class="charts-row footer-row">
-            <PieChart title="文章分类分布" :data="categoryData" />
-            <BarChart title="标签使用频率排行" :xData="tagFrequencyData.xData" :yData="tagFrequencyData.yData"
-                :color="tagFrequencyData.color" />
-            <!-- <WordCloud
-                title="热词云图"
-                :data="wordCloudData"
-            /> -->
+            <BaseChart title="文章分类分布" :option="categoryPieOption" :loading="loading" />
+            <BaseChart title="标签使用频率排行" :option="tagBarOption" :loading="loading" />
         </div>
     </div>
 </template>
 
 <script lang="ts" setup>
     import StatCard from '@/views/Dashboard/components/StatCard.vue'
-    import BarChart from '@/views/Dashboard/components/BarChart.vue'
-    import LineChart from '@/views/Dashboard/components/LineChart.vue'
-    import PieChart from '@/views/Dashboard/components/PieChart.vue'
-    import RankChart from '@/views/Dashboard/components/RankChart.vue'
-    import WordCloud from '@/views/Dashboard/components/WordCloud.vue'
+    import BaseChart from '@/components/ui/BaseChart.vue'
     import { onMounted } from 'vue'
     import { useDashboard } from '@/views/Dashboard/useDashboard'
 
-    const { statsData, pieChartData, articlePublishData, newUserTrendData, chartColors,
-        categoryData, readRankData, tagFrequencyData, getIcon, fetchDashboardData
+    const { statsData, pieChartOptions, readRankData, readRankOption,
+        articleBarOption, newUserLineOption, categoryPieOption, tagBarOption,
+        loading, getIcon, fetchDashboardData
     } = useDashboard()
-    
+
     onMounted(async () => {
         await fetchDashboardData()
     })
