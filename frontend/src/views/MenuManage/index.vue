@@ -11,6 +11,7 @@
 
         <ContentBox @refresh="refreshMenu">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
+                :show-add="hasPermission('menu:create')" :show-edit="hasPermission('menu:update')" :show-delete="hasPermission('menu:delete')"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView" />
 
@@ -43,7 +44,8 @@
 
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" @view="handleView(record.menuDesc, record.menuName)"
-                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete" :showView="true" />
+                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete"
+                        :showView="hasPermission('menu:view')" :showEdit="hasPermission('menu:update')" :showDelete="hasPermission('menu:delete')" />
                 </template>
             </template>
 
@@ -65,7 +67,7 @@
     import { onMounted } from 'vue'
     import { useMenuManage } from './useMenuManage'
 
-    const { filters, menuList, toggle, tableLoading, state, hasSelected, start,
+    const { filters, menuList, toggle, tableLoading, state, hasSelected, hasPermission, start,
         open, name, title, text, columns, options1, options2, formControls, modalOpen, editData,
         handleView, handSearch, handReset, refreshMenu, handleOpen, onSelectChange,
         onDelete, getStatusClass, getMenuList, handSwitch, handleModalOpen, handleAdd, updateForm,

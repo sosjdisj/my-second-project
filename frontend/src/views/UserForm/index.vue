@@ -70,7 +70,7 @@
 
                 <div class="form-actions">
                     <a-button @click="onReset">重置</a-button>
-                    <a-button type="primary" html-type="submit" :loading="submitting">提交</a-button>
+                    <a-button v-permission="'user:create'" type="primary" html-type="submit" :loading="submitting">提交</a-button>
                 </div>
             </a-form>
         </a-card>
@@ -85,6 +85,7 @@
 
     const {
         submitting,
+        hasPermission,
         avatarPreview, avatarFileName,
         onAvatarSelect, onAvatarRemove,
         errors,

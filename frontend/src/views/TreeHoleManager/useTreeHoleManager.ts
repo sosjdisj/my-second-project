@@ -16,7 +16,10 @@ import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
  * 树洞管理组合式函数
  * @returns 树洞管理相关的状态和方法
  */
+import { usePermission } from '@/composables/usePermission'
+
 export function useTreeHoleManager() {
+    const { hasPermission } = usePermission()
     const TREEHOLE_PATH = '/treehole'
     const LIST_KEY = 'list'
     const TREEHOLE_FILTER_PATH = '/treehole/filter'
@@ -127,6 +130,7 @@ export function useTreeHoleManager() {
         treeHoleData,
         state,
         hasSelected,
+        hasPermission,
         toggle,
         filters,
         options,

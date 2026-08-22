@@ -12,7 +12,10 @@ import { useModal } from '@/composables/useModal'
 import { useEditModal } from '@/composables/useEditModal'
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useRoleManagement() {
+    const { hasPermission } = usePermission()
     const ROLE_PATH = '/role'
     const ROLE_FILTER_PATH = '/role/filter'
     const DATA_KEY = 'detail'
@@ -198,6 +201,7 @@ export function useRoleManagement() {
         title,
         state,
         hasSelected,
+        hasPermission,
         columns,
         formControls,
         modalOpen,

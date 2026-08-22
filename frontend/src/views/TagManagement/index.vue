@@ -8,6 +8,7 @@
 
         <ContentBox @refresh="refreshTags">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
+                :show-add="hasPermission('tag:create')" :show-edit="hasPermission('tag:update')" :show-delete="hasPermission('tag:delete')"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView()" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
@@ -23,7 +24,8 @@
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" @view="handleView(record.desc, record.name)"
-                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete" :showView="true" />
+                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete"
+                        :showView="hasPermission('tag:view')" :showEdit="hasPermission('tag:update')" :showDelete="hasPermission('tag:delete')" />
                 </template>
 
                 <template v-if="column.dataIndex === 'status'">
@@ -56,7 +58,7 @@
     import ExportModal from '@/components/ui/ExportModal.vue'
     import ExportButton from '@/components/ui/ExportButton.vue'
 
-    const { filters, state, tagsList, hasSelected, tableLoading, toggle, options, tagOptions,
+    const { filters, state, tagsList, hasSelected, hasPermission, tableLoading, toggle, options, tagOptions,
         columns, text, open, title, name, formControls, modalOpen, editData, handSearch, handReset, onSelectChange,
         handSwitch, openEditModalAndLoadData, updateForm,
         refreshTags, start, getTagList, onDelete, handleOpen, handleView, handleModalOpen, handleAdd, paginationInfo,

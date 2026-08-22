@@ -10,7 +10,10 @@ import { useView } from '@/composables/useView';
 import { formatListData, filterNullFields } from '@/utils/dataHelpers'
 
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useUserMessage() {
+    const { hasPermission } = usePermission()
     const USER_COMMENTS_PATH = '/usermessage'
     const USER_COMMENTS_FILTER_PATH = '/usermessage/filter'
     const DATA_KEY = 'list'
@@ -133,6 +136,7 @@ export function useUserMessage() {
     return {
         userCommentsData,
         hasSelected,
+        hasPermission,
         open,
         text,
         toggle,

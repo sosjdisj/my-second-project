@@ -103,7 +103,7 @@ import { sha256 } from '@/utils/crypto'
     }, '/login')
     if (result.success) {
       const userInfo = result.data.data
-      userStore.setUserInfo(userInfo.token, userInfo.username, userInfo.avatar)
+      userStore.setUserInfo(userInfo.token, userInfo.username, userInfo.avatar, userInfo.permissions)
       ElMessage.success(result.message)
       localStorage.setItem('adminToken', userInfo.token)
     }

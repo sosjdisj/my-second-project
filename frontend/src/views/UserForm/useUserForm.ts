@@ -6,7 +6,10 @@ import { ElMessage } from "element-plus";
 import { computed, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useUserForm() {
+    const { hasPermission } = usePermission()
     const route = useRoute()
     // ==================== Ref 引用 ====================
 
@@ -185,6 +188,7 @@ export function useUserForm() {
     return {
         // State
         submitting,
+        hasPermission,
         avatarPreview, avatarFileName,
         onAvatarSelect, onAvatarRemove,
         // Errors

@@ -4,7 +4,10 @@ import { post } from '@/services/apiUtils'
 import { ElMessage } from 'element-plus'
 import { isFormDataComplete, refresh } from '@/utils/dataHelpers'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useSongForm() {
+    const { hasPermission } = usePermission()
     const router = useRouter()
 
     const songForm = ref<Record<string, any>>({
@@ -110,6 +113,7 @@ export function useSongForm() {
 
     return {
         songForm,tagOptions,
+        hasPermission,
         coverPreview, coverFileName, onCoverSelect, onCoverRemove,
         lrcFileName, onLrcSelect, onLrcRemove,
         submitting, handleReset, handleSubmit

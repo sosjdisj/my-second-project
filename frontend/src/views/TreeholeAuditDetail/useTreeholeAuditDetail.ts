@@ -12,7 +12,10 @@ import { ElMessage } from 'element-plus'
  * 树洞审核详情组合式函数
  * @returns 树洞审核详情相关的状态和方法
  */
+import { usePermission } from '@/composables/usePermission'
+
 export function useTreeholeAuditDetail() {
+    const { hasPermission } = usePermission()
     const route = useRoute()
     const TREEHOLE_PATH = '/treehole'
     const TREEHOLE_REVIEW = '/treehole/review'
@@ -53,6 +56,7 @@ export function useTreeholeAuditDetail() {
     return {
         detail,
         id,
+        hasPermission,
         StatusColor,
         APPROVED,
         REJECTED,

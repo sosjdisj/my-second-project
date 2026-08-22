@@ -8,6 +8,7 @@
 
         <ContentBox @refresh="refreshCategorys">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
+                :show-add="hasPermission('category:create')" :show-edit="hasPermission('category:update')" :show-delete="hasPermission('category:delete')"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
@@ -24,7 +25,8 @@
             <template #bodyCell="{ column, record }">
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" @view="handleView(record.desc, record.name)"
-                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete" :showView="true" />
+                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete"
+                        :showView="hasPermission('category:view')" :showEdit="hasPermission('category:update')" :showDelete="hasPermission('category:delete')" />
                 </template>
 
                 <template v-if="column.dataIndex === 'status'">
@@ -57,7 +59,7 @@
     import ExportButton from '@/components/ui/ExportButton.vue'
     import { onMounted } from 'vue';
 
-    const { filters, state, categoryList, hasSelected, tableLoading, toggle,
+    const { filters, state, categoryList, hasSelected, hasPermission, tableLoading, toggle,
         title, name, open, text, formControls, modalOpen, options, categoryOptions, editData,
         columns, handSearch, handReset, onSelectChange, refreshCategorys, handleModalOpen,
         handleAdd, openEditModalAndLoadData,updateForm,

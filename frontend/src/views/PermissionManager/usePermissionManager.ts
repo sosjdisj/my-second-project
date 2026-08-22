@@ -11,6 +11,7 @@ import type { SelectProps } from "ant-design-vue"
 import { useModal } from '@/composables/useModal'
 import { useEditModal } from '@/composables/useEditModal'
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
+import { usePermission } from '@/composables/usePermission'
 
 export function usePermissionManager() {
     const PERMISSION_PATH = '/permission'
@@ -20,6 +21,9 @@ export function usePermissionManager() {
 
     const uiStore = useUIStore()
     const toggle = computed(() => uiStore.toggle)
+
+    // 按钮级权限：权限码命名遵循后端 routes/permission.ts 中 verifyPermission 的 '模块:操作' 规范
+    const { hasPermission } = usePermission()
 
     const { data: permissonList, page, fetchData, searchData, refreshData: refreshDataFromFetching, paginationInfo
     } = useDataFetching<PermissonList>(CACHE_KEYS.PERMISSION_LIST, PERMISSION_PATH)
@@ -198,6 +202,7 @@ export function usePermissionManager() {
         title,
         state,
         hasSelected,
+        hasPermission,
         columns,
         options,
         formControls,

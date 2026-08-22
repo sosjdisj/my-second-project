@@ -8,6 +8,7 @@ import 'ant-design-vue/dist/reset.css';
 import 'element-plus/es/components/message/style/css';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
+import { permission } from '@/directives/permission';
 
 
 dayjs.locale('zh-cn');
@@ -17,5 +18,7 @@ dayjs.locale('zh-cn');
     app.use(createPinia())
     app.use(router)
     app.use(Antd)
+    // 注册按钮级权限指令 v-permission
+    app.directive('permission', permission)
 
     app.mount('#app')

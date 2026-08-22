@@ -11,7 +11,10 @@ import { useView } from "@/composables/useView"
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
 import { ElMessage } from 'element-plus'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useCommentManager() {
+    const { hasPermission } = usePermission()
     const COMMENT_PATH = '/comments'
     const COMMENT_FILTER_PATH = '/comments/filter'
     const COMMENT_REVIEW_PATH = '/comments/review'
@@ -141,6 +144,7 @@ export function useCommentManager() {
         commentList,
         toggle,
         hasSelected,
+        hasPermission,
         tableLoading,
         state,
         open,

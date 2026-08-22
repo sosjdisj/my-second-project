@@ -9,6 +9,7 @@
 
         <ContentBox @refresh="refreshUser">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
+                :show-add="hasPermission('user:create')" :show-edit="hasPermission('user:update')" :show-delete="hasPermission('user:delete')"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
@@ -39,7 +40,8 @@
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record.user_id"
                         @view="handleView(record.signature, record.username)"
-                        @edit="openEditModalAndLoadData(record.user_id)" @delete="onDelete" :showView="true" />
+                        @edit="openEditModalAndLoadData(record.user_id)" @delete="onDelete"
+                        :showView="hasPermission('user:view')" :showEdit="hasPermission('user:update')" :showDelete="hasPermission('user:delete')" />
                 </template>
             </template>
 
@@ -68,7 +70,7 @@
     import { useUserManagement } from '@/views/UserManagement/useUserManagement'
     import { onMounted } from 'vue'
 
-    const { filters, userDataList, toggle, options, state, hasSelected, tableLoading,
+    const { filters, userDataList, toggle, options, state, hasSelected, hasPermission, tableLoading,
         name, title, text, open, columns, modalOpen, editData, formControls,
         handReset, handSearch, getUserList, refreshUser, handleView, handleUpdata,
         start, handleOpen, onSelectChange, onDelete, handleModalOpen, handleAdd,

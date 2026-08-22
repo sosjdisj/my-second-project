@@ -11,7 +11,10 @@ import { useModal } from '@/composables/useModal'
 import { useEditModal } from '@/composables/useEditModal'
 import { formatListData, filterNullFields } from '@/utils/dataHelpers'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useBlacklistManager() {
+    const { hasPermission } = usePermission()
     const BLACKLIST_PATH = '/blacklist'
     const BLACKLIST_FILTER_PATH = '/blacklist/filter'
     const DATA_KEY = 'detail'
@@ -146,6 +149,7 @@ export function useBlacklistManager() {
         blacklist,
         toggle,
         hasSelected,
+        hasPermission,
         tableLoading,
         state,
         open,

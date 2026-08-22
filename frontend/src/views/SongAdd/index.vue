@@ -41,7 +41,7 @@
 
         <Container hide-search hide-reset>
             <div class="button-row">
-                <a-button type="primary" :loading="submitting" @click="handleSubmit">新增歌曲</a-button>
+                <a-button v-permission="'song:create'" type="primary" :loading="submitting" @click="handleSubmit">新增歌曲</a-button>
             </div>
         </Container>
     </div>
@@ -56,6 +56,7 @@
 
     const {
         songForm,tagOptions,
+        hasPermission,
         coverPreview, coverFileName, onCoverSelect, onCoverRemove,
         lrcFileName, onLrcSelect, onLrcRemove,
         submitting, handleReset, handleSubmit,

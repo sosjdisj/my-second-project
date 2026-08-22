@@ -3,7 +3,7 @@
         <PlusOutlined />
         {{ addText }}
     </a-button>
-    <a-button type="dashed" danger :disabled="!canDelete" :loading="deleteLoading" @click="onDelete">
+    <a-button v-if="showDelete" type="dashed" danger :disabled="!canDelete" :loading="deleteLoading" @click="onDelete">
         {{ deleteText }}
     </a-button>
     <a-button v-if="showEdit" :disabled="!canEdit" class="success-btn" @click="onEdit">
@@ -29,6 +29,7 @@
         canView?: boolean
         deleteLoading?: boolean
         showAdd?: boolean
+        showDelete?: boolean
         showEdit?: boolean
     }
 
@@ -42,6 +43,7 @@
         canView: false,
         deleteLoading: false,
         showAdd: true,
+        showDelete: true,
         showEdit: true
     })
 

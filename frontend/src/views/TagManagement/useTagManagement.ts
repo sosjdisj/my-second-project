@@ -12,7 +12,10 @@ import { useEditModal } from '@/composables/useEditModal'
 import type { SelectProps } from "ant-design-vue";
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useTagManagement() {
+    const { hasPermission } = usePermission()
     const TAGS_PATH = '/tags'
     const TAGS_FILTER_PATH = '/tags/filter'
     const DATA_KEY = 'detail'
@@ -185,6 +188,7 @@ export function useTagManagement() {
         tagsList,
         state,
         hasSelected,
+        hasPermission,
         tableLoading,
         toggle,
         columns,

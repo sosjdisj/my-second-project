@@ -7,6 +7,7 @@
 
         <ContentBox @refresh="refreshBlacklist">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
+                :show-edit="hasPermission('blacklist:update')" :show-delete="hasPermission('blacklist:delete')"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start" @edit="openEditModalAndLoadData"
                 @view="handleView" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
@@ -24,7 +25,7 @@
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id"
                         @view="handleView(record.blacklistReason, record.username)" @edit="openEditModalAndLoadData(record._id)" @delete="onDelete"
-                        :showView="true" />
+                        :showView="hasPermission('blacklist:view')" :showEdit="hasPermission('blacklist:update')" :showDelete="hasPermission('blacklist:delete')" />
                 </template>
             </template>
 
@@ -50,7 +51,7 @@
     import ExportButton from '@/components/ui/ExportButton.vue'
     import { onMounted } from 'vue'
 
-    const { filters, toggle, hasSelected, tableLoading, state,
+    const { filters, toggle, hasSelected, hasPermission, tableLoading, state,
         title, name, open, text, columns, blacklist, formControls, modalOpen, editData, onDelete,
         handleModalOpen, handleAdd, openEditModalAndLoadData, updateForm,
         start, handReset, handSearch, refreshBlacklist, handleView,

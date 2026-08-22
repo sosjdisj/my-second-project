@@ -8,7 +8,7 @@
 
         <ContentBox @refresh="refreshTreeHole">
             <TableOperations :can-delete="hasSelected" :can-view="!tableLoading" :delete-loading="state.loading"
-                :showAdd="false" :showEdit="false" @delete="start" @edit="" @view="" />
+                :showAdd="false" :showEdit="false" :show-delete="hasPermission('treehole:delete')" @delete="start" @edit="" @view="" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <CommonAddModal @update:open="handleModalOpen" :formControls="formControls" :open="modalOpen"
@@ -25,7 +25,7 @@
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" edit-text="详情"
                         @edit="$router.push({ path: '/treeholeAuditDetail', query: { id: record._id } })"
-                        @delete="onDelete" />
+                        @delete="onDelete" :showEdit="hasPermission('treehole:view')" :showDelete="hasPermission('treehole:delete')" />
                 </template>
 
                 <template v-if="column.dataIndex === 'reviewStatus'">
@@ -57,7 +57,7 @@
     import { useTreeHoleManager } from './useTreeHoleManager'
 
     const {
-        treeHoleData, state, hasSelected, toggle, filters, options, columns,
+        treeHoleData, state, hasSelected, hasPermission, toggle, filters, options, columns,
         formControls, modalOpen, editData, tableLoading,
         start, onSelectChange, onDelete, handReset, handSearch, refreshTreeHole,
         loadAndUpdateTreeHoleData, handleModalOpen, getAuditStatusColor, paginationInfo,

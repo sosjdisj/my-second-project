@@ -8,12 +8,12 @@
 
         <ContentBox @refresh="refreshComment">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
-                :delete-loading="state.loading" :showAdd="false" :showEdit="false" @delete="start" @edit=""
+                :delete-loading="state.loading" :showAdd="false" :showEdit="false" :show-delete="hasPermission('comment:delete')" @delete="start" @edit=""
                 @view="handleView" />
             <a-space>
-                <a-button type="primary" :disabled="!hasSelected" :loading="reviewLoading"
+                <a-button v-permission="'comment:review'" type="primary" :disabled="!hasSelected" :loading="reviewLoading"
                     @click="handleReview('APPROVED')">批量通过</a-button>
-                <a-button danger :disabled="!hasSelected" :loading="reviewLoading"
+                <a-button v-permission="'comment:review'" danger :disabled="!hasSelected" :loading="reviewLoading"
                     @click="handleReview('REJECTED')">批量拒绝</a-button>
             </a-space>
             <ExportButton :loading="exportLoading" @click="openExportModal" />
@@ -39,7 +39,7 @@
 
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" @view="handleView(record.content, record.username)"
-                        @edit="" @delete="onDelete" :showView="true" :showEdit="false" />
+                        @edit="" @delete="onDelete" :showView="hasPermission('comment:view')" :showEdit="false" :showDelete="hasPermission('comment:delete')" />
                 </template>
 
                 <template v-if="column.dataIndex === 'reviewStatus'">
@@ -70,7 +70,7 @@
     import ExportButton from '@/components/ui/ExportButton.vue'
     import { onMounted } from 'vue'
 
-    const { filters, toggle, hasSelected, tableLoading, state,
+    const { filters, toggle, hasSelected, hasPermission, tableLoading, state,
         title, name, open, text, columns, commentList, onDelete,
         start, handReset, handSearch, refreshComment, handleView,
         handleOpen, onSelectChange, getAuditStatusColor, handleReview, reviewLoading,

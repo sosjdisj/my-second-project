@@ -9,6 +9,7 @@
 
         <ContentBox @refresh="refreshData">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
+                :show-add="hasPermission('article:create')" :show-edit="hasPermission('article:update')" :show-delete="hasPermission('article:delete')"
                 :delete-loading="state.loading" @add="router.push('/publish')" @delete="start"
                 @edit="handleEditJump(state.selectedRowKeys[0])" @view="" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
@@ -45,7 +46,7 @@
 
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" @edit="handleEditJump(record._id)"
-                        @delete="onDelete" />
+                        @delete="onDelete" :showEdit="hasPermission('article:update')" :showDelete="hasPermission('article:delete')" />
                 </template>
             </template>
         </SelectableTable>
@@ -71,7 +72,7 @@
     import { useArticleList } from './useArticleList'
 
     const {
-        articleData, state, hasSelected, tableLoading, toggle, router,
+        articleData, state, hasSelected, hasPermission, tableLoading, toggle, router,
         filters, options1, options2, options3, columns, ARTICLES_BATCH,
         start, onSelectChange, onDelete, handleChange,
         handSearch, handReset, refreshData, loadAndUpdateArticleData, handShowmodal,

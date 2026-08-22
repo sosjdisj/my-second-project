@@ -12,7 +12,10 @@ import { useEditModal } from '@/composables/useEditModal'
 import type { SelectProps } from "ant-design-vue";
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useCategoryManagement() {
+    const { hasPermission } = usePermission()
     const CATEGORYS_PATH = '/categories'
     const CATEGORYS_FILTER_PATH = '/categories/filter'
     const DATA_KEY = 'detail'
@@ -185,6 +188,7 @@ export function useCategoryManagement() {
         categoryList,
         state,
         hasSelected,
+        hasPermission,
         tableLoading,
         toggle,
         columns,

@@ -6,7 +6,7 @@
 
         <ContentBox @refresh="refreshUserMessage">
             <TableOperations :can-delete="hasSelected" :can-view="!tableLoading" :delete-loading="state.loading"
-                :showAdd="false" :showEdit="false" @delete="start" @edit="" @view="handleView()" />
+                :showAdd="false" :showEdit="false" :show-delete="hasPermission('usermessage:delete')" @delete="start" @edit="" @view="handleView()" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
 
             <ViewModal :title="title" :text="text" :name="name" :open="open" @update:open="handleOpen" />
@@ -19,7 +19,7 @@
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" @view="handleView(record.
                         content
-                        , record.username)" @edit="" @delete="onDelete" :showView="true" :showEdit="false" />
+                        , record.username)" @edit="" @delete="onDelete" :showView="true" :showEdit="false" :showDelete="hasPermission('usermessage:delete')" />
                 </template>
 
             </template>
@@ -45,7 +45,7 @@
     import { useUserMessage } from './useUserMessage'
 
     const { userCommentsData, toggle, text, columns, filters, tableLoading,
-        open, title, name, state, hasSelected, start, refreshUserMessage,
+        open, title, name, state, hasSelected, hasPermission, start, refreshUserMessage,
         handleView, handReset, handSearch, handleOpen,
         loadAndUpdateUserCommentsData, onDelete, onSelectChange, paginationInfo,
         exportLoading, modalVisible, exportRange, checkedFields,

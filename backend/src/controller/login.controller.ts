@@ -55,7 +55,9 @@ export async function login(req: Request, res: Response) {
         data: {
             token: accessToken,
             username: user.username,
-            avatar: user.avatar
+            avatar: user.avatar,
+            // 当前用户拥有的权限码列表（string[]），前端用于按钮级权限控制
+            permissions: user.permissions
         }
     })
 }

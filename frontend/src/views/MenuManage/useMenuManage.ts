@@ -11,7 +11,10 @@ import { useModal } from '@/composables/useModal'
 import { useEditModal } from '@/composables/useEditModal'
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useMenuManage() {
+    const { hasPermission } = usePermission()
     const MENU_PATH = '/menu'
     const MENU_FILTER_PATH = '/menu/filter'
     const LIST_KEY = 'list'
@@ -198,6 +201,7 @@ export function useMenuManage() {
         title,
         state,
         hasSelected,
+        hasPermission,
         columns,
         options1,
         options2,

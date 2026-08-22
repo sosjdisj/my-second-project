@@ -12,7 +12,10 @@ import { useModal } from '@/composables/useModal'
 import { useEditModal } from '@/composables/useEditModal'
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useUserManagement() {
+    const { hasPermission } = usePermission()
     const USERMANAGEMENT_PATH = '/users'
     const USER_FILTER_PATH = '/users/filter'
     const LIST_KEY = 'list'
@@ -194,6 +197,7 @@ export function useUserManagement() {
         filters,
         userDataList,
         hasSelected,
+        hasPermission,
         tableLoading,
         toggle,
         state,

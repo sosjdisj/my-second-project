@@ -10,6 +10,7 @@
 
         <ContentBox @refresh="refreshPermisson">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
+                :show-add="hasPermission('permission:create')" :show-edit="hasPermission('permission:update')" :show-delete="hasPermission('permission:delete')"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
@@ -32,7 +33,8 @@
 
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" @view="handleView('', record.permissionName)"
-                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete" :showView="true" />
+                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete"
+                        :showView="hasPermission('permission:view')" :showEdit="hasPermission('permission:update')" :showDelete="hasPermission('permission:delete')" />
                 </template>
             </template>
 
@@ -59,7 +61,7 @@
     import { usePermissionManager } from '@/views/PermissionManager/usePermissionManager'
     import { onMounted } from 'vue'
 
-    const { filters, permissonList, toggle, tableLoading, state, hasSelected, start,
+    const { filters, permissonList, toggle, tableLoading, state, hasSelected, hasPermission, start,
         open, name, title, text, columns, options, formControls, modalOpen, editData,
         handleView, handSearch, handReset, refreshPermisson, handleOpen, onSelectChange,
         onDelete, getStatusClass, getPermissonList, handleModalOpen, handleAdd, updateForm, openEditModalAndLoadData, paginationInfo,

@@ -8,7 +8,7 @@
             <FormOutlined style="margin-right: 5px;" />
             {{ editText }}
         </a>
-        <a-popconfirm title="是否确定删除" @confirm="onDelete">
+        <a-popconfirm v-if="showDelete" title="是否确定删除" @confirm="onDelete">
             <a class="action-link delete-link">
                 <DeleteOutlined style="margin-right: 5px;" />删除
             </a>
@@ -22,6 +22,7 @@
     interface Props {
         recordKey: string
         showView?: boolean
+        showDelete?: boolean
         viewText?: string
         editText?: string
         showEdit?: boolean
@@ -29,6 +30,7 @@
 
     const props = withDefaults(defineProps<Props>(), {
         showView: false,
+        showDelete: true,
         showEdit: true,
         viewText: '查看',
         editText: '修改'

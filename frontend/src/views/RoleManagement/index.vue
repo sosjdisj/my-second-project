@@ -9,6 +9,7 @@
 
         <ContentBox @refresh="refreshRole">
             <TableOperations :can-delete="hasSelected" :can-edit="!tableLoading" :can-view="!tableLoading"
+                :show-add="hasPermission('role:create')" :show-edit="hasPermission('role:update')" :show-delete="hasPermission('role:delete')"
                 :delete-loading="state.loading" @add="handleModalOpen(true)" @delete="start"
                 @edit="openEditModalAndLoadData" @view="handleView" />
             <ExportButton :loading="exportLoading" @click="openExportModal" />
@@ -35,7 +36,8 @@
 
                 <template v-if="column.dataIndex === 'operation'">
                     <TableActionButtons :record-key="record._id" @view="handleView(record.roleDesc, record.roleName)"
-                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete" :showView="true" />
+                        @edit="openEditModalAndLoadData(record._id)" @delete="onDelete"
+                        :showView="hasPermission('role:view')" :showEdit="hasPermission('role:update')" :showDelete="hasPermission('role:delete')" />
                 </template>
             </template>
 
@@ -64,7 +66,7 @@
     import { useRoleManagement } from '@/views/RoleManagement/useRoleManagement'
     import { onMounted } from 'vue'
 
-    const { filters, roleList, toggle, options, tableLoading, state, hasSelected, start,
+    const { filters, roleList, toggle, options, tableLoading, state, hasSelected, hasPermission, start,
         open, name, title, text, columns, formControls, modalOpen, editData,
         handleView, handSearch, handReset, refreshRole, handleOpen, onSelectChange,
         onDelete, getStatusClass, getRoleList, handleModalOpen, handleAdd, updateForm, openEditModalAndLoadData, paginationInfo,

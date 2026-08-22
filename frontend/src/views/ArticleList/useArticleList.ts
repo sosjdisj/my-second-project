@@ -10,7 +10,10 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { formatListData, mapField, filterNullFields } from '@/utils/dataHelpers'
 
+import { usePermission } from '@/composables/usePermission'
+
 export function useArticleList() {
+    const { hasPermission } = usePermission()
     const router = useRouter()
     const uiStore = useUIStore()
     const toggle = computed(() => uiStore.toggle)
@@ -155,6 +158,7 @@ export function useArticleList() {
         articleData,
         state,
         hasSelected,
+        hasPermission,
         tableLoading,
         toggle,
         router,

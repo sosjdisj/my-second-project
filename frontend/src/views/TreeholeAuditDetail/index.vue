@@ -23,8 +23,8 @@
 
             <!-- 操作按钮区域 -->
             <div class="action-buttons" v-show="StatusColor">
-                <a-button type="primary" @click="handleAudit(APPROVED)">通过</a-button>
-                <a-button type="default" @click="handleAudit(REJECTED)">拒绝</a-button>
+                <a-button v-permission="'treehole:review'" type="primary" @click="handleAudit(APPROVED)">通过</a-button>
+                <a-button v-permission="'treehole:review'" type="default" @click="handleAudit(REJECTED)">拒绝</a-button>
             </div>
         </div>
     </div>
@@ -34,7 +34,7 @@
     import { onMounted } from 'vue'
     import { useTreeholeAuditDetail } from './useTreeholeAuditDetail'
 
-    const { detail, StatusColor, APPROVED, REJECTED, handleAudit,
+    const { detail, StatusColor, APPROVED, REJECTED, handleAudit, hasPermission,
         loadTreeHoleDetail, getAuditStatusColor } = useTreeholeAuditDetail()
 
     onMounted(async () => {
