@@ -26,7 +26,7 @@ const routes = [
         component: () => import('@/views/Redirect.vue'),
       },
       {
-        name: '数据大屏',
+        name: '数据概览',
         path: '/dashboard',
         component: () => import('@/views/Dashboard/index.vue')
       },
@@ -141,7 +141,7 @@ router.beforeEach(async (to) => {
       const res = await get('/verify')
       if (res.success) {
         const u = res.data.data
-        userStore.setUserInfo(token, u.username, u.avatar)
+        userStore.setUserInfo(token, u.username, u.avatar, u.permissions)
       } else {
         localStorage.removeItem('adminToken')
         userStore.clearUserInfo()

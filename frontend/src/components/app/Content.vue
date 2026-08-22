@@ -87,10 +87,10 @@
     const userStore = useUserStore()
     const router = useRouter()
     const route = useRoute()
-    const active = ref<string>('/home')
+    const active = ref<string>(route.path)
     const state = reactive({
         collapsed: false,
-        selectedKeys: ['/home'],
+        selectedKeys: [route.path],
         openKeys: ['sub1'],
         preOpenKeys: ['sub1'],
     });
@@ -107,12 +107,6 @@
             label: '网站管理',
             title: '网站管理',
             children: [
-                {
-                    key: 'sub-1',
-                    label: '信息管理',
-                    title: '信息管理',
-                    icon: () => h(InfoCircleOutlined),
-                },
                 {
                     key: 'sub-2',
                     label: '文章管理',
@@ -218,8 +212,8 @@
         {
             key: '/dashboard',
             icon: () => h(AppstoreOutlined),
-            label: '数据大屏',
-            title: '数据大屏',
+            label: '数据概览',
+            title: '数据概览',
         },
     ]);
     const arr = reactive<Array<{ key: string, label: string, title: string }>>([
@@ -229,6 +223,23 @@
             title: '首页',
         }
     ])
+
+    // 自顶向下遍历菜单树，返回当前路由所在的所有父级菜单 key（用于展开）
+    const findAncestorKeys = (path: string): string[] => {
+        const keys: string[] = []
+        const find = (menuItems: any[]): boolean => {
+            for (const item of menuItems) {
+                if (item.key === path) return true
+                if (item.children && find(item.children)) {
+                    keys.push(item.key)
+                    return true
+                }
+            }
+            return false
+        }
+        find(items.value)
+        return keys
+    }
 
     const toggleCollapsed = () => {
         state.collapsed = !state.collapsed;
@@ -301,12 +312,16 @@
         });
     };
 
+    // 路由变化（含刷新挂载）时同步菜单高亮、面包屑 active，并展开当前路由所在的父级菜单
     watch(() => route.path, (newValue) => {
-        if (newValue) {
-            state.selectedKeys = [newValue]
-            active.value = newValue
+        if (!newValue) return
+        state.selectedKeys = [newValue]
+        active.value = newValue
+        const ancestors = findAncestorKeys(newValue)
+        if (ancestors.length) {
+            state.openKeys = Array.from(new Set([...state.openKeys, ...ancestors]))
         }
-    })
+    }, { immediate: true })
 </script>
 
 <style lang="less" scoped>

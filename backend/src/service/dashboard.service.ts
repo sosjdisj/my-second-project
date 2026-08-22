@@ -1,6 +1,7 @@
-import Article from '@/models/Article'; // 你的文章模型
+import Article from '@/models/Article';
 import Categories from '@/models/Categories'; // 刚提供的分类模型
 import Tags from '@/models/Tags'; // 刚提供的标签模型
+import Comments from '@/models/Comments';
 import { prisma } from '@/config/db'
 
 // MySQL 返回类型定义
@@ -16,15 +17,16 @@ export async function getDashboardData() {
         userTrendRaw,
 
         // --- MongoDB (Mongoose 聚合) ---
-        dashboardStats
+        dashboardStats,
+        commentCount
     ] = await Promise.all([
         // 1. MySQL: 用户总数
         prisma.user.count({ where: { deleted: 0 } }),
 
         // 2. MySQL: 近5天用户趋势
         prisma.$queryRaw<UserTrendRow[]>`
-                SELECT DATE_FORMAT(publish_time, '%m-%d') as date, COUNT(*) as count 
-                FROM User 
+                SELECT DATE_FORMAT(publish_time, '%m-%d') as date, COUNT(*) as count
+                FROM User
                 WHERE publish_time >= DATE_SUB(CURDATE(), INTERVAL 5 DAY)
                 GROUP BY date ORDER BY date ASC
             `,
@@ -33,14 +35,13 @@ export async function getDashboardData() {
         Article.aggregate([
             {
                 $facet: {
-                    // 基础统计 (文章、阅读、评论)
+                    // 基础统计 (文章、阅读)
                     "baseStats": [
                         {
                             $group: {
                                 _id: null,
                                 totalArticles: { $sum: 1 },
-                                totalViews: { $sum: "$pageViews" },
-                                totalComments: { $sum: "$comments" }
+                                totalViews: { $sum: "$pageViews" }
                             }
                         }
                     ],
@@ -72,11 +73,14 @@ export async function getDashboardData() {
                     ]
                 }
             }
-        ])
+        ]),
+
+        // 4. MongoDB: 评论总数从 Comments 集合统计（未软删除）
+        Comments.countDocuments({ deleted: false })
     ]);
 
     // --- 数据清洗提取 ---
-    const stats = dashboardStats[0].baseStats[0] || { totalArticles: 0, totalViews: 0, totalComments: 0 };
+    const stats = dashboardStats[0].baseStats[0] || { totalArticles: 0, totalViews: 0 };
     const { statusDist, categoryDist, tagStats, topArticles } = dashboardStats[0];
 
     // --- 组装前端需要的格式 ---
@@ -85,7 +89,7 @@ export async function getDashboardData() {
         statsData: [
             { label: '文章总数', value: stats.totalArticles, color: '#5470c6', icon: 'FileTextOutlined' },
             { label: '用户总数', value: userCount, color: '#91cc75', icon: 'UserOutlined' },
-            { label: '评论总数', value: stats.totalComments, color: '#fac858', icon: 'CommentOutlined' },
+            { label: '评论总数', value: commentCount, color: '#fac858', icon: 'CommentOutlined' },
             { label: '访问总量', value: stats.totalViews, color: '#ee6666', icon: 'EyeOutlined' }
         ],
         // MySQL 趋势图
